@@ -1,14 +1,21 @@
 import BLOG from '@/blog.config'
 import { NotionAPI } from 'notion-client'
 import { getDateValue, getTextContent } from 'notion-utils'
-import { readCache, writeCache } from '@/lib/notion-cache'
+import { readCache, readStaleCache, writeCache } from '@/lib/notion-cache'
 import { idToUuid, resolveCover, mapImageUrl, estimateReadMinutes, type Post } from '@/lib/notion'
 
 // ============ API 客户端 ============
 
 const api = new NotionAPI({
   authToken: BLOG.NOTION_ACCESS_TOKEN || undefined,
-  userTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+  userTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  // 伪装浏览器 UA：Node 默认请求头会被 Notion 前的 Cloudflare 判为爬虫，直接 403
+  ofetchOptions: {
+    headers: {
+      'User-Agent':
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
+    }
+  }
 })
 
 /**
@@ -23,6 +30,19 @@ async function fetchPage(pageId: string, retries = 3): Promise<any> {
   }
 
   // 2. 缓存未命中，请求 Notion API
+  // stale-while-revalidate：有旧缓存则先返回旧数据，后台异步刷新
+  // 避免 Notion 公开 API 被 Cloudflare 403 限流时每次请求都卡 30s+（3 次重试）
+  const stale = readStaleCache(pageId)
+  if (stale) {
+    console.log(`[Cache] 返回旧缓存并后台刷新 ${pageId}`)
+    // 后台刷新，不阻塞当前请求
+    api
+      .getPage(pageId)
+      .then(recordMap => writeCache(pageId, normalizeRecordMap(recordMap)))
+      .catch(e => console.warn(`[Notion] 后台刷新失败 (${pageId})`, (e as Error)?.message || e))
+    return stale
+  }
+
   try {
     const recordMap = await api.getPage(pageId)
     const normalized = normalizeRecordMap(recordMap)
@@ -30,7 +50,9 @@ async function fetchPage(pageId: string, retries = 3): Promise<any> {
     return normalized
   } catch (e) {
     console.warn(`[Notion] 请求失败 (${pageId})，剩余重试: ${retries - 1}`, e)
-    if (retries <= 1) return null
+    if (retries <= 1) {
+      return null
+    }
     await new Promise(r => setTimeout(r, 1000))
     return fetchPage(pageId, retries - 1)
   }

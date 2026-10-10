@@ -20,3 +20,11 @@ export function setCache(key: string, data: any): void {
 export function delCache(key: string): void {
   cache.del(key)
 }
+
+/**
+ * 内存缓存无持久化，过期即无旧数据，返回 null
+ * 与 file-cache 的 getStaleCache 对齐接口
+ */
+export function getStaleCache(_key: string): any | null {
+  return null
+}

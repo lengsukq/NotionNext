@@ -1,4 +1,4 @@
-import 'react-notion-x/src/styles.css'
+import 'react-notion-x/styles.css'
 import 'katex/dist/katex.min.css'
 import 'prismjs/themes/prism-tomorrow.css'
 // 自定义样式放最后，覆盖 react-notion-x 默认样式

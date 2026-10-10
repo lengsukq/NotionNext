@@ -42,6 +42,17 @@ export function setCache(key: string, data: any): void {
 }
 
 /**
+ * 读取过期旧缓存（stale-while-error 兜底）
+ */
+export function getStaleCache(key: string): any | null {
+  try {
+    return (engine as any).getStaleCache?.(key) ?? null
+  } catch {
+    return null
+  }
+}
+
+/**
  * 删除缓存
  */
 export function delCache(key: string): void {

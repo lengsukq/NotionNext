@@ -34,13 +34,26 @@ export function getCache(key: string): any | null {
     const entry = store[key]
     if (!entry) return null
 
-    // TTL 检查
+    // TTL 检查：过期返回 null，但保留条目，供 getStaleCache 兜底
     if (Date.now() - entry.timestamp > CACHE_TTL) {
-      delete store[key]
-      writeStore(store)
       return null
     }
     return entry.data
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 读取过期旧缓存（stale-while-error 兜底）
+ * Notion API 请求失败时返回最后一次成功的数据，保证页面仍可渲染
+ */
+export function getStaleCache(key: string): any | null {
+  try {
+    const store = readStore()
+    const entry = store[key]
+    if (!entry) return null
+    return entry.data || null
   } catch {
     return null
   }
