@@ -7,6 +7,8 @@ import { GetStaticProps } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
+import { PortfolioHero } from '@/components/PortfolioHero'
+import { projects } from '@/lib/portfolio'
 
 interface Props {
   posts: Post[]
@@ -22,7 +24,6 @@ export default function Home({ posts }: Props) {
   const heroImgRef = useRef<HTMLImageElement>(null)
   const hero = posts[0]
   const featured = posts.slice(0, 3)
-  const categories = [...new Set(posts.map(p => p.category).filter(Boolean))]
 
   // 视差滚动
   useEffect(() => {
@@ -74,11 +75,16 @@ export default function Home({ posts }: Props) {
   return (
     <main>
       <Head>
-        <title>{BLOG.TITLE}</title>
+        <title>{BLOG.TITLE} · {BLOG.AUTHOR}的个人作品与技术手记</title>
+        <meta name='description' content={BLOG.AUTHOR + '的个人介绍、开源作品及技术手记。'} />
       </Head>
 
       {/* ============ 全屏视差 Hero ============ */}
-      <section className='relative h-screen overflow-hidden bg-[#16140f]'>
+      <section id='top' className='relative min-h-[740px] h-[100svh] overflow-hidden bg-[#16140f] sm:min-h-[680px]'>
+        <nav aria-label='首页导航' className='absolute inset-x-0 top-0 z-20 mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6 text-paper/85 md:px-10'>
+          <a href='#top' className='text-xs tracking-[0.25em]'>冷苏 · 手记</a>
+          <div className='flex items-center gap-4 text-xs tracking-widest sm:gap-7'><a href='#about' className='hover:text-paper'>关于</a><a href='#projects' className='hover:text-paper'>作品</a><Link href='/posts' className='hover:text-paper'>手记</Link><a href={BLOG.GITHUB} target='_blank' rel='noreferrer' className='hover:text-paper'>GitHub ↗</a></div>
+        </nav>
         {/* 背景封面 · 视差 + 鼠标微动（包裹层）+ Ken Burns（图片层） */}
         <div
           className='absolute inset-[-4%]'
@@ -167,15 +173,18 @@ export default function Home({ posts }: Props) {
             <span className='h-px w-16 bg-paper/40' />
           </div>
 
+          <div className='animate-fade-up mt-7 text-xs tracking-[0.18em] text-paper/85' style={{animationDelay:'1.3s'}}>我是{BLOG.AUTHOR} · 全栈开发者 · 独立产品创作者</div>
+          <div className='animate-fade-up mt-6 flex flex-wrap justify-center gap-3' style={{animationDelay:'1.45s'}}><a href='#projects' className='border border-paper/65 px-6 py-2.5 text-xs tracking-[0.18em] text-paper transition-colors hover:bg-paper hover:text-ink'>观我之作 ⟶</a><a href='#about' className='border border-paper/25 px-6 py-2.5 text-xs tracking-[0.18em] text-paper/85 transition-colors hover:border-paper'>关于冷苏</a></div>
+
           {/* 站点统计 */}
           <div
-            className='animate-fade-up mt-12 flex items-center gap-6 text-paper/60'
+            className='animate-fade-up mt-7 flex items-center gap-4 text-paper/75 sm:gap-6'
             style={{ animationDelay: '1.45s', animationDuration: '1.4s' }}>
             <StatNumber value={posts.length} label='篇手记' />
             <span className='h-4 w-px bg-paper/25' />
-            <StatNumber value={categories.length} label='个分类' />
+            <StatNumber value={projects.length} label='件作品' />
             <span className='h-4 w-px bg-paper/25' />
-            <span className='text-xs tracking-[0.22em]'>笔耕不辍</span>
+            <StatNumber value={projects.reduce((sum,p)=>sum+p.stars,0)} label='Stars' />
           </div>
         </div>
 
@@ -204,6 +213,8 @@ export default function Home({ posts }: Props) {
           </div>
         </div>
       </section>
+
+      <PortfolioHero />
 
       {/* ============ 精选文章 ============ */}
       <section className='mx-auto max-w-5xl px-6 py-24'>
