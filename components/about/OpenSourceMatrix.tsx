@@ -1,0 +1,427 @@
+import { useRef, useState, type PointerEvent } from 'react'
+import Reveal from '@/components/Reveal'
+import {
+  ecosystemExtras,
+  githubTelemetry,
+  projects,
+  type PortfolioProject,
+  type ProjectCategory
+} from '@/lib/portfolio'
+import s from '@/styles/about.module.css'
+
+type FilterKey = 'all' | ProjectCategory
+
+const FILTER_OPTIONS: { key: FilterKey; label: string }[] = [
+  { key: 'all', label: '全部重点作品' },
+  { key: 'agent', label: 'AI Agent 与智能体' },
+  { key: 'systems', label: '原生桌面与跨端' },
+  { key: 'fullstack', label: '全栈产品应用' }
+]
+
+function WeChatBotIllustration() {
+  return (
+    <svg viewBox='0 0 320 185' className={s.projectArtSvg} role='img' aria-label='WeChat Bot 多平台智能对话示意'>
+      <rect x='14' y='12' width='292' height='160' rx='12' fill='#ffffff' stroke='#e3dac7' />
+      <rect x='14' y='12' width='64' height='160' rx='12' fill='#faf6ec' />
+      <line x1='78' y1='12' x2='78' y2='172' stroke='#e8e0cf' />
+      {/* 左侧多平台图标占位 */}
+      {[
+        { y: 30, label: 'WeChat', color: '#2f6f55' },
+        { y: 64, label: 'TG', color: '#3b7a9e' },
+        { y: 98, label: 'Lark', color: '#5c6bc0' },
+        { y: 132, label: 'WhatsApp', color: '#458b67' }
+      ].map(item => (
+        <g key={item.label} transform={`translate(24, ${item.y})`}>
+          <rect width='44' height='22' rx='6' fill='#ffffff' stroke='#e3dac7' />
+          <circle cx='10' cy='11' r='3.5' fill={item.color} />
+          <text x='17' y='14' fill='#2e2b24' fontSize='7.2' fontWeight='600'>{item.label.slice(0, 5)}</text>
+        </g>
+      ))}
+      {/* 顶部群聊标题 */}
+      <text x='92' y='32' fill='#2e2b24' fontSize='10' fontWeight='700'>技术交流群 · AI Bot</text>
+      <rect x='232' y='21' width='62' height='16' rx='8' fill='rgba(47,111,85,0.1)' />
+      <text x='263' y='32' textAnchor='middle' fill='#2f6f55' fontSize='7.5' fontWeight='600'>LLM Online</text>
+      {/* 聊天气泡 */}
+      <rect x='92' y='46' width='146' height='28' rx='8' fill='#f6f2e9' />
+      <text x='102' y='63' fill='#645e50' fontSize='8.5'>@Bot 总结一下今天讨论的技术方案</text>
+      <rect x='108' y='84' width='186' height='54' rx='9' fill='#2f6f55' />
+      <text x='119' y='101' fill='#fcfaf4' fontSize='8.5' fontWeight='600'>AI 助手 · 自动归纳回复</text>
+      <rect x='119' y='109' width='154' height='5' rx='2.5' fill='rgba(252,250,244,0.45)' />
+      <rect x='119' y='119' width='118' height='5' rx='2.5' fill='rgba(252,250,244,0.3)' />
+      {/* 模型支持标签 */}
+      <rect x='92' y='147' width='50' height='15' rx='5' fill='#f6f2e9' />
+      <text x='117' y='157' textAnchor='middle' fill='#a8442e' fontSize='7.5'>ChatGPT</text>
+      <rect x='147' y='147' width='44' height='15' rx='5' fill='#f6f2e9' />
+      <text x='169' y='157' textAnchor='middle' fill='#645e50' fontSize='7.5'>Claude</text>
+      <rect x='196' y='147' width='52' height='15' rx='5' fill='#f6f2e9' />
+      <text x='222' y='157' textAnchor='middle' fill='#645e50' fontSize='7.5'>DeepSeek</text>
+    </svg>
+  )
+}
+
+function CodingToolsIllustration() {
+  return (
+    <svg viewBox='0 0 320 185' className={s.projectArtSvg} role='img' aria-label='Coding Tools MCP 跨设备连接示意'>
+      <rect x='14' y='14' width='292' height='158' rx='12' fill='#ffffff' stroke='#e3dac7' />
+      <path d='M92 64 C118 64, 120 92, 138 92' stroke='#c76b54' strokeWidth='1.8' strokeDasharray='4 3' fill='none' />
+      <path d='M92 122 C118 122, 120 94, 138 94' stroke='#2f6f55' strokeWidth='1.8' strokeDasharray='4 3' fill='none' />
+      <path d='M182 92 C202 92, 204 54, 226 54' stroke='#2f6f55' strokeWidth='1.8' strokeDasharray='4 3' fill='none' />
+      <path d='M182 93 L226 93' stroke='#c76b54' strokeWidth='1.8' strokeDasharray='4 3' fill='none' />
+      <path d='M182 94 C202 94, 204 132, 226 132' stroke='#2f6f55' strokeWidth='1.8' strokeDasharray='4 3' fill='none' />
+      {/* 左侧 AI 客户端 */}
+      <rect x='26' y='44' width='66' height='38' rx='8' fill='#faf6ec' stroke='#e3dac7' />
+      <text x='59' y='62' textAnchor='middle' fill='#2e2b24' fontSize='8.5' fontWeight='600'>AI 助手</text>
+      <text x='59' y='74' textAnchor='middle' fill='#7c7565' fontSize='7'>桌面 / IDE</text>
+      <rect x='26' y='103' width='66' height='38' rx='8' fill='#faf6ec' stroke='#e3dac7' />
+      <text x='59' y='121' textAnchor='middle' fill='#2e2b24' fontSize='8.5' fontWeight='600'>网页 AI</text>
+      <text x='59' y='133' textAnchor='middle' fill='#7c7565' fontSize='7'>远程授权</text>
+      {/* 中央枢纽 */}
+      <rect x='138' y='64' width='44' height='58' rx='11' fill='#2e2b24' />
+      <text x='160' y='88' textAnchor='middle' fill='#fcfaf4' fontSize='12' fontWeight='700'>&gt;_</text>
+      <text x='160' y='106' textAnchor='middle' fill='#e49480' fontSize='7.5' fontWeight='600'>MCP Hub</text>
+      {/* 右侧三类主机 */}
+      {[
+        { y: 36, title: 'Mac 开发机', sub: '本地构建验证' },
+        { y: 76, title: 'Linux 服务器', sub: '日志与运维' },
+        { y: 116, title: '外部工具聚合', sub: '懒加载省配额' }
+      ].map(node => (
+        <g key={node.title} transform={`translate(226, ${node.y})`}>
+          <rect width='68' height='34' rx='7' fill='#ffffff' stroke='rgba(47,111,85,0.4)' />
+          <text x='8' y='15' fill='#2e2b24' fontSize='8' fontWeight='600'>{node.title}</text>
+          <text x='8' y='26' fill='#2f6f55' fontSize='6.8'>{node.sub}</text>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function QaAgentIllustration() {
+  return (
+    <svg viewBox='0 0 320 185' className={s.projectArtSvg} role='img' aria-label='QA-Agent 人工确认锁与自动测试示意'>
+      <rect x='14' y='14' width='292' height='158' rx='12' fill='#ffffff' stroke='#e3dac7' />
+      {/* 模拟浏览器窗口 */}
+      <rect x='26' y='26' width='186' height='134' rx='9' fill='#faf6ec' stroke='#e3dac7' />
+      <circle cx='38' cy='37' r='3' fill='#d96348' />
+      <circle cx='48' cy='37' r='3' fill='#d9a048' />
+      <circle cx='58' cy='37' r='3' fill='#5ec296' />
+      <rect x='36' y='50' width='166' height='26' rx='6' fill='#ffffff' stroke='#e3dac7' />
+      <text x='46' y='66' fill='#2e2b24' fontSize='8'>01. 打开结算页并验证状态</text>
+      <circle cx='188' cy='63' r='6' fill='rgba(47,111,85,0.14)' />
+      <text x='188' y='66' textAnchor='middle' fill='#2f6f55' fontSize='8' fontWeight='700'>✓</text>
+      <rect x='36' y='83' width='166' height='26' rx='6' fill='#ffffff' stroke='#e3dac7' />
+      <text x='46' y='99' fill='#2e2b24' fontSize='8'>02. 点击支付并校验互斥锁</text>
+      <circle cx='188' cy='96' r='6' fill='rgba(47,111,85,0.14)' />
+      <text x='188' y='99' textAnchor='middle' fill='#2f6f55' fontSize='8' fontWeight='700'>✓</text>
+      <rect x='36' y='116' width='166' height='32' rx='6' fill='#ffffff' stroke='rgba(47,111,85,0.4)' />
+      <text x='46' y='135' fill='#2f6f55' fontSize='8' fontWeight='600'>03. 沉淀为标准回归脚本</text>
+      {/* 右侧契约锁卡片 */}
+      <rect x='224' y='34' width='70' height='118' rx='10' fill='#ffffff' stroke='#a8442e' strokeWidth='1.3' />
+      <circle cx='259' cy='64' r='14' fill='rgba(47,111,85,0.12)' />
+      <text x='259' y='68' textAnchor='middle' fill='#2f6f55' fontSize='12' fontWeight='700'>🔒</text>
+      <text x='259' y='93' textAnchor='middle' fill='#2e2b24' fontSize='8.5' fontWeight='700'>方案已锁定</text>
+      <text x='259' y='107' textAnchor='middle' fill='#7c7565' fontSize='7'>人工审批后执行</text>
+      <rect x='234' y='120' width='50' height='18' rx='6' fill='#a8442e' />
+      <text x='259' y='132' textAnchor='middle' fill='#fcfaf4' fontSize='7.5' fontWeight='600'>截图留证</text>
+    </svg>
+  )
+}
+
+function LightIsleIllustration() {
+  return (
+    <svg viewBox='0 0 320 185' className={s.projectArtSvg} role='img' aria-label='LightIsle 轻屿 Mac 私有云示意'>
+      <rect x='14' y='14' width='292' height='158' rx='12' fill='#ffffff' stroke='#e3dac7' />
+      <rect x='26' y='26' width='120' height='134' rx='9' fill='#faf6ec' stroke='#e3dac7' />
+      <text x='38' y='46' fill='#2e2b24' fontSize='9.5' fontWeight='700'>LightIsle 轻屿</text>
+      <text x='38' y='59' fill='#7c7565' fontSize='7.5'>Mac 原生家庭私有云</text>
+      <rect x='38' y='74' width='96' height='20' rx='6' fill='#ffffff' stroke='#e3dac7' />
+      <text x='46' y='87' fill='#2e2b24' fontSize='7.5'>📸 时光相册 · 原图</text>
+      <rect x='38' y='100' width='96' height='20' rx='6' fill='#ffffff' stroke='#e3dac7' />
+      <text x='46' y='113' fill='#2e2b24' fontSize='7.5'>🎬 家庭影院 · 海报墙</text>
+      <rect x='38' y='126' width='96' height='20' rx='6' fill='rgba(47,111,85,0.1)' />
+      <text x='46' y='139' fill='#2f6f55' fontSize='7.5' fontWeight='600'>⚡ 插件 0MB 按需唤醒</text>
+      {/* 右侧海报墙缩略图栅格 */}
+      {[
+        { x: 160, y: 28, c: '#d9c5a3' },
+        { x: 204, y: 28, c: '#c76b54' },
+        { x: 248, y: 28, c: '#7fa18f' },
+        { x: 160, y: 94, c: '#8b99ab' },
+        { x: 204, y: 94, c: '#d8b4a0' },
+        { x: 248, y: 94, c: '#9db19e' }
+      ].map((tile, idx) => (
+        <g key={idx} transform={`translate(${tile.x}, ${tile.y})`}>
+          <rect width='38' height='56' rx='6' fill={tile.c} opacity='0.36' stroke='#e3dac7' />
+          <rect x='6' y='40' width='26' height='4' rx='2' fill='#2e2b24' opacity='0.45' />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function ParaphrasingIllustration() {
+  return (
+    <svg viewBox='0 0 320 185' className={s.projectArtSvg} role='img' aria-label='Paraphrasing Tool 文本对比改写示意'>
+      <rect x='14' y='14' width='292' height='158' rx='12' fill='#ffffff' stroke='#e3dac7' />
+      <rect x='26' y='28' width='126' height='130' rx='8' fill='#fff9f7' stroke='rgba(168,68,46,0.28)' />
+      <text x='36' y='46' fill='#a8442e' fontSize='8.5' fontWeight='700'>原始查重片段</text>
+      <rect x='36' y='58' width='104' height='7' rx='3.5' fill='rgba(168,68,46,0.22)' />
+      <rect x='36' y='72' width='88' height='7' rx='3.5' fill='rgba(168,68,46,0.22)' />
+      <rect x='36' y='86' width='96' height='7' rx='3.5' fill='rgba(168,68,46,0.14)' />
+      <rect x='36' y='114' width='68' height='18' rx='6' fill='#a8442e' />
+      <text x='70' y='126' textAnchor='middle' fill='#fcfaf4' fontSize='7.5'>高重复标记</text>
+      <text x='160' y='97' textAnchor='middle' fill='#a8442e' fontSize='13' fontWeight='700'>→</text>
+      <rect x='168' y='28' width='126' height='130' rx='8' fill='#f6fbf8' stroke='rgba(47,111,85,0.34)' />
+      <text x='178' y='46' fill='#2f6f55' fontSize='8.5' fontWeight='700'>AI 语义润色结果</text>
+      <rect x='178' y='58' width='106' height='7' rx='3.5' fill='rgba(47,111,85,0.26)' />
+      <rect x='178' y='72' width='92' height='7' rx='3.5' fill='rgba(47,111,85,0.26)' />
+      <rect x='178' y='86' width='100' height='7' rx='3.5' fill='rgba(47,111,85,0.16)' />
+      <rect x='178' y='114' width='78' height='18' rx='6' fill='#2f6f55' />
+      <text x='217' y='126' textAnchor='middle' fill='#fcfaf4' fontSize='7.5'>保留原意对比</text>
+    </svg>
+  )
+}
+
+function RomanceHubIllustration() {
+  return (
+    <svg viewBox='0 0 320 185' className={s.projectArtSvg} role='img' aria-label='锦书跨端协作应用示意'>
+      <rect x='14' y='14' width='292' height='158' rx='12' fill='#ffffff' stroke='#e3dac7' />
+      {/* Web 看板 */}
+      <rect x='26' y='28' width='174' height='130' rx='9' fill='#faf6ec' stroke='#e3dac7' />
+      <text x='38' y='47' fill='#2e2b24' fontSize='9.5' fontWeight='700'>锦书 · 云阁任务板</text>
+      <rect x='38' y='58' width='150' height='26' rx='6' fill='#ffffff' stroke='#e3dac7' />
+      <text x='48' y='74' fill='#2e2b24' fontSize='8'>✦ 今日心诺任务 · +20 积分</text>
+      <rect x='38' y='90' width='150' height='26' rx='6' fill='#ffffff' stroke='#e3dac7' />
+      <text x='48' y='106' fill='#2e2b24' fontSize='8'>🎁 心愿赠礼兑换记录</text>
+      <rect x='38' y='122' width='150' height='24' rx='6' fill='rgba(168,68,46,0.08)' />
+      <text x='48' y='137' fill='#a8442e' fontSize='8' fontWeight='600'>✉ 私语留言 · 实时多端同步</text>
+      {/* 右侧移动端框 */}
+      <rect x='214' y='26' width='78' height='134' rx='12' fill='#ffffff' stroke='#2e2b24' strokeWidth='1.4' />
+      <rect x='241' y='32' width='24' height='3' rx='1.5' fill='#d4cab4' />
+      <rect x='222' y='44' width='62' height='34' rx='6' fill='#f6f2e9' />
+      <text x='253' y='63' textAnchor='middle' fill='#a8442e' fontSize='8.5' fontWeight='700'>Flutter 端</text>
+      <rect x='222' y='84' width='62' height='26' rx='6' fill='rgba(47,111,85,0.1)' />
+      <text x='253' y='100' textAnchor='middle' fill='#2f6f55' fontSize='7.5'>iOS / Android</text>
+      <rect x='222' y='116' width='62' height='30' rx='6' fill='#faf6ec' />
+      <text x='253' y='134' textAnchor='middle' fill='#645e50' fontSize='7'>桌面同步就绪</text>
+    </svg>
+  )
+}
+
+function LexiLoopIllustration() {
+  return (
+    <svg viewBox='0 0 320 185' className={s.projectArtSvg} role='img' aria-label='LexiLoop 词环记忆曲线与词卡示意'>
+      <rect x='14' y='14' width='292' height='158' rx='12' fill='#ffffff' stroke='#e3dac7' />
+      {/* 左侧词汇卡 */}
+      <rect x='26' y='28' width='134' height='130' rx='9' fill='#faf6ec' stroke='#e3dac7' />
+      <text x='38' y='48' fill='#a8442e' fontSize='8' fontWeight='600'>AI 结构化词条卡</text>
+      <text x='38' y='72' fill='#2e2b24' fontSize='15' fontWeight='700'>Resilient</text>
+      <rect x='38' y='84' width='108' height='5' rx='2.5' fill='#d6ccb7' />
+      <rect x='38' y='95' width='86' height='5' rx='2.5' fill='#e3dac7' />
+      <rect x='38' y='118' width='50' height='22' rx='6' fill='#2f6f55' />
+      <text x='63' y='132' textAnchor='middle' fill='#fcfaf4' fontSize='7.5' fontWeight='600'>已掌握</text>
+      <rect x='94' y='118' width='52' height='22' rx='6' fill='#ffffff' stroke='#e3dac7' />
+      <text x='120' y='132' textAnchor='middle' fill='#645e50' fontSize='7.5'>再巩固</text>
+      {/* 右侧记忆曲线 */}
+      <rect x='172' y='28' width='122' height='130' rx='9' fill='#ffffff' stroke='#e3dac7' />
+      <text x='184' y='47' fill='#2e2b24' fontSize='8.5' fontWeight='700'>智能间隔复习曲线</text>
+      <path d='M184 132 Q210 68 232 95 T282 54' stroke='#2f6f55' strokeWidth='2.2' fill='none' />
+      <circle cx='232' cy='95' r='3.5' fill='#a8442e' />
+      <circle cx='282' cy='54' r='3.5' fill='#2f6f55' />
+      <text x='184' y='147' fill='#7c7565' fontSize='7'>本地离线存储 · 云端同步</text>
+    </svg>
+  )
+}
+
+function ProjectVisual({ project }: { project: PortfolioProject }) {
+  if (project.repo === 'OpalDesk') {
+    return (
+      <div className={s.projectMedia}>
+        <img
+          src='/opal-light.jpg'
+          alt='OpalDesk 多屏桌面工作站实拍界面'
+          className={s.screenshot}
+        />
+        <span className={s.projectBadge}>{project.badge}</span>
+      </div>
+    )
+  }
+
+  if (project.repo === 'Lucent') {
+    return (
+      <div className={s.projectMedia}>
+        <img
+          src='/lucent-launcher.webp'
+          alt='Lucent macOS 原生启动器界面'
+          className={s.screenshot}
+        />
+        <span className={s.projectBadge}>{project.badge}</span>
+      </div>
+    )
+  }
+
+  return (
+    <div className={s.projectMedia}>
+      {project.kind === 'wechat' && <WeChatBotIllustration />}
+      {project.kind === 'terminal' && <CodingToolsIllustration />}
+      {project.kind === 'qa' && <QaAgentIllustration />}
+      {project.kind === 'storage' && <LightIsleIllustration />}
+      {project.kind === 'text' && <ParaphrasingIllustration />}
+      {project.kind === 'heart' && <RomanceHubIllustration />}
+      {project.kind === 'lexi' && <LexiLoopIllustration />}
+      {project.badge && <span className={s.projectBadge}>{project.badge}</span>}
+    </div>
+  )
+}
+
+function TiltProjectCard({ project }: { project: PortfolioProject }) {
+  const cardRef = useRef<HTMLElement>(null)
+  const rafRef = useRef(0)
+
+  const handleMove = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return
+    const el = cardRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const px = (e.clientX - rect.left) / rect.width - 0.5
+    const py = (e.clientY - rect.top) / rect.height - 0.5
+    cancelAnimationFrame(rafRef.current)
+    rafRef.current = requestAnimationFrame(() => {
+      el.style.transform = `perspective(900px) rotateX(${(-py * 3.5).toFixed(2)}deg) rotateY(${(px * 3.5).toFixed(2)}deg) translateY(-3px)`
+    })
+  }
+
+  const handleLeave = () => {
+    cancelAnimationFrame(rafRef.current)
+    if (cardRef.current) {
+      cardRef.current.style.transform = ''
+    }
+  }
+
+  return (
+    <article
+      ref={cardRef}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+      className={s.projectCard}>
+      <ProjectVisual project={project} />
+      <div className={s.projectBody}>
+        <div className={s.projectMeta}>
+          <span>{project.stack}</span>
+          <span className={s.starCount}>
+            {project.stars >= 1000
+              ? `★ ${Math.floor(project.stars / 100) / 10}K+`
+              : project.stars > 0
+                ? `★ ${project.stars}`
+                : 'Open Source'}
+            {project.forks > 0 ? ` · ⑂ ${project.forks}` : ''}
+          </span>
+        </div>
+
+        <h3 className={s.projectName}>{project.displayName}</h3>
+        <p className={s.projectSubtitle}>{project.title}</p>
+        <p className={s.projectDesc}>{project.description}</p>
+
+        <ul className={s.highlightList}>
+          {project.highlights.map(item => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+
+        <div className={s.projectFoot}>
+          <a href={project.url} target='_blank' rel='noreferrer' className={s.projectLink}>
+            GitHub 主页 <span aria-hidden='true'>⟶</span>
+          </a>
+          {project.homepage && (
+            <a href={project.homepage} target='_blank' rel='noreferrer' className={s.projectLink} style={{ color: '#2f6f55' }}>
+              在线体验 <span aria-hidden='true'>↗</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+  )
+}
+
+export default function OpenSourceMatrix() {
+  const [filter, setFilter] = useState<FilterKey>('all')
+
+  const filtered =
+    filter === 'all' ? projects : projects.filter(item => item.category === filter)
+
+  return (
+    <section id='opensource' className={s.section}>
+      <Reveal variant='blur'>
+        <div className={s.sectionHead}>
+          <span className={s.chapterBadge}>
+            <span className={s.chapterDot} />
+            03 · OPEN-SOURCE HIGHLIGHTS
+          </span>
+          <h2 className={s.sectionTitle}>GitHub 重点开源项目 · 长期打磨的硬核作品</h2>
+          <p className={s.sectionSub}>
+            精选持续深度维护与社区高星项目：涵盖 11.5K+ Stars 的多平台 AI 机器人（第二贡献者）、208 Stars 原创桌面工作站，以及多个从零打磨的 AI Agent 基础设施与原生效率工具。
+          </p>
+        </div>
+      </Reveal>
+
+      <div className={s.filterBar}>
+        <div className={s.filterGroup} role='tablist' aria-label='按项目方向筛选'>
+          {FILTER_OPTIONS.map(opt => (
+            <button
+              key={opt.key}
+              type='button'
+              role='tab'
+              aria-selected={filter === opt.key}
+              onClick={() => setFilter(opt.key)}
+              className={`${s.filterBtn} ${filter === opt.key ? s.filterBtnActive : ''}`}>
+              {opt.label}
+            </button>
+          ))}
+        </div>
+        <span className={s.repoSnapshot}>
+          GitHub Snapshot · {githubTelemetry.snapshotDate} · {filtered.length} 件重点作品
+        </span>
+      </div>
+
+      <div className={s.projectGrid}>
+        {filtered.map((project, i) => (
+          <div
+            key={`${filter}-${project.repo}`}
+            className={s.projectCardEnter}
+            style={{ animationDelay: `${Math.min(i * 45, 220)}ms` }}>
+            <TiltProjectCard project={project} />
+          </div>
+        ))}
+      </div>
+
+      <Reveal variant='fade' delay={120}>
+        <div className={s.extrasWrap}>
+          <div className={s.extrasHead}>
+            <h3>其他持续维护的代表项目</h3>
+            <a
+              href={`${githubTelemetry.profileUrl}?tab=repositories`}
+              target='_blank'
+              rel='noreferrer'
+              className={s.projectLink}>
+              访问我的 GitHub 全部仓库 <span>⟶</span>
+            </a>
+          </div>
+          <div className={s.extrasGrid}>
+            {ecosystemExtras.map(item => (
+              <a
+                key={item.name}
+                href={item.url}
+                target='_blank'
+                rel='noreferrer'
+                className={s.extraItem}>
+                <div className={s.extraItemTop}>
+                  <strong>{item.name}</strong>
+                  <span>{item.stack} ↗</span>
+                </div>
+                <p>{item.summary}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  )
+}
