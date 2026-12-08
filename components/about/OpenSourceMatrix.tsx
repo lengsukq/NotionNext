@@ -10,6 +10,7 @@ import {
 import s from '@/styles/about.module.css'
 
 type FilterKey = 'all' | ProjectCategory
+type ViewMode = 'cards' | 'matrix'
 
 const FILTER_OPTIONS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: '全部重点作品' },
@@ -18,13 +19,18 @@ const FILTER_OPTIONS: { key: FilterKey; label: string }[] = [
   { key: 'fullstack', label: '全栈产品应用' }
 ]
 
+const CATEGORY_COLORS: Record<ProjectCategory, { color: string; label: string }> = {
+  agent: { color: '#a8442e', label: 'AI Agent 与智能体' },
+  systems: { color: '#2f6f55', label: '原生桌面与跨端' },
+  fullstack: { color: '#b7792b', label: '全栈产品应用' }
+}
+
 function WeChatBotIllustration() {
   return (
     <svg viewBox='0 0 320 185' className={s.projectArtSvg} role='img' aria-label='WeChat Bot 多平台智能对话示意'>
       <rect x='14' y='12' width='292' height='160' rx='12' fill='#ffffff' stroke='#e3dac7' />
       <rect x='14' y='12' width='64' height='160' rx='12' fill='#faf6ec' />
       <line x1='78' y1='12' x2='78' y2='172' stroke='#e8e0cf' />
-      {/* 左侧多平台图标占位 */}
       {[
         { y: 30, label: 'WeChat', color: '#2f6f55' },
         { y: 64, label: 'TG', color: '#3b7a9e' },
@@ -37,18 +43,19 @@ function WeChatBotIllustration() {
           <text x='17' y='14' fill='#2e2b24' fontSize='7.2' fontWeight='600'>{item.label.slice(0, 5)}</text>
         </g>
       ))}
-      {/* 顶部群聊标题 */}
       <text x='92' y='32' fill='#2e2b24' fontSize='10' fontWeight='700'>技术交流群 · AI Bot</text>
-      <rect x='232' y='21' width='62' height='16' rx='8' fill='rgba(47,111,85,0.1)' />
-      <text x='263' y='32' textAnchor='middle' fill='#2f6f55' fontSize='7.5' fontWeight='600'>LLM Online</text>
-      {/* 聊天气泡 */}
+      <rect x='228' y='21' width='66' height='16' rx='8' fill='rgba(47,111,85,0.1)' />
+      <circle cx='237' cy='29' r='4.2' fill='none' stroke='#2f6f55' strokeWidth='1' className={s.svgPulseRing} />
+      <circle cx='237' cy='29' r='2.4' fill='#2f6f55' />
+      <text x='266' y='32' textAnchor='middle' fill='#2f6f55' fontSize='7.5' fontWeight='600'>LLM Online</text>
       <rect x='92' y='46' width='146' height='28' rx='8' fill='#f6f2e9' />
       <text x='102' y='63' fill='#645e50' fontSize='8.5'>@Bot 总结一下今天讨论的技术方案</text>
-      <rect x='108' y='84' width='186' height='54' rx='9' fill='#2f6f55' />
-      <text x='119' y='101' fill='#fcfaf4' fontSize='8.5' fontWeight='600'>AI 助手 · 自动归纳回复</text>
-      <rect x='119' y='109' width='154' height='5' rx='2.5' fill='rgba(252,250,244,0.45)' />
-      <rect x='119' y='119' width='118' height='5' rx='2.5' fill='rgba(252,250,244,0.3)' />
-      {/* 模型支持标签 */}
+      <g className={s.svgFloatSlow}>
+        <rect x='108' y='84' width='186' height='54' rx='9' fill='#2f6f55' />
+        <text x='119' y='101' fill='#fcfaf4' fontSize='8.5' fontWeight='600'>AI 助手 · 自动归纳回复</text>
+        <rect x='119' y='109' width='154' height='5' rx='2.5' fill='rgba(252,250,244,0.45)' />
+        <rect x='119' y='119' width='118' height='5' rx='2.5' fill='rgba(252,250,244,0.3)' />
+      </g>
       <rect x='92' y='147' width='50' height='15' rx='5' fill='#f6f2e9' />
       <text x='117' y='157' textAnchor='middle' fill='#a8442e' fontSize='7.5'>ChatGPT</text>
       <rect x='147' y='147' width='44' height='15' rx='5' fill='#f6f2e9' />
@@ -63,23 +70,29 @@ function CodingToolsIllustration() {
   return (
     <svg viewBox='0 0 320 185' className={s.projectArtSvg} role='img' aria-label='Coding Tools MCP 跨设备连接示意'>
       <rect x='14' y='14' width='292' height='158' rx='12' fill='#ffffff' stroke='#e3dac7' />
-      <path d='M92 64 C118 64, 120 92, 138 92' stroke='#c76b54' strokeWidth='1.8' strokeDasharray='4 3' fill='none' />
-      <path d='M92 122 C118 122, 120 94, 138 94' stroke='#2f6f55' strokeWidth='1.8' strokeDasharray='4 3' fill='none' />
-      <path d='M182 92 C202 92, 204 54, 226 54' stroke='#2f6f55' strokeWidth='1.8' strokeDasharray='4 3' fill='none' />
-      <path d='M182 93 L226 93' stroke='#c76b54' strokeWidth='1.8' strokeDasharray='4 3' fill='none' />
-      <path d='M182 94 C202 94, 204 132, 226 132' stroke='#2f6f55' strokeWidth='1.8' strokeDasharray='4 3' fill='none' />
-      {/* 左侧 AI 客户端 */}
+      <path d='M92 64 C118 64, 120 92, 138 92' stroke='#c76b54' strokeWidth='1.8' fill='none' className={s.signalPath} />
+      <path d='M92 122 C118 122, 120 94, 138 94' stroke='#2f6f55' strokeWidth='1.8' fill='none' className={s.signalPath} />
+      <path d='M182 92 C202 92, 204 54, 226 54' stroke='#2f6f55' strokeWidth='1.8' fill='none' className={s.signalPath} />
+      <path d='M182 93 L226 93' stroke='#c76b54' strokeWidth='1.8' fill='none' className={s.signalPath} />
+      <path d='M182 94 C202 94, 204 132, 226 132' stroke='#2f6f55' strokeWidth='1.8' fill='none' className={s.signalPath} />
+      <circle r='3' fill='#a8442e'>
+        <animateMotion dur='2s' repeatCount='indefinite' path='M92 64 C118 64, 120 92, 138 92' />
+      </circle>
+      <circle r='3' fill='#2f6f55'>
+        <animateMotion dur='2.2s' repeatCount='indefinite' path='M182 92 C202 92, 204 54, 226 54' />
+      </circle>
+      <circle r='3' fill='#a8442e'>
+        <animateMotion dur='1.9s' begin='0.5s' repeatCount='indefinite' path='M182 93 L226 93' />
+      </circle>
       <rect x='26' y='44' width='66' height='38' rx='8' fill='#faf6ec' stroke='#e3dac7' />
       <text x='59' y='62' textAnchor='middle' fill='#2e2b24' fontSize='8.5' fontWeight='600'>AI 助手</text>
       <text x='59' y='74' textAnchor='middle' fill='#7c7565' fontSize='7'>桌面 / IDE</text>
       <rect x='26' y='103' width='66' height='38' rx='8' fill='#faf6ec' stroke='#e3dac7' />
       <text x='59' y='121' textAnchor='middle' fill='#2e2b24' fontSize='8.5' fontWeight='600'>网页 AI</text>
       <text x='59' y='133' textAnchor='middle' fill='#7c7565' fontSize='7'>远程授权</text>
-      {/* 中央枢纽 */}
       <rect x='138' y='64' width='44' height='58' rx='11' fill='#2e2b24' />
       <text x='160' y='88' textAnchor='middle' fill='#fcfaf4' fontSize='12' fontWeight='700'>&gt;_</text>
       <text x='160' y='106' textAnchor='middle' fill='#e49480' fontSize='7.5' fontWeight='600'>MCP Hub</text>
-      {/* 右侧三类主机 */}
       {[
         { y: 36, title: 'Mac 开发机', sub: '本地构建验证' },
         { y: 76, title: 'Linux 服务器', sub: '日志与运维' },
@@ -99,7 +112,6 @@ function QaAgentIllustration() {
   return (
     <svg viewBox='0 0 320 185' className={s.projectArtSvg} role='img' aria-label='QA-Agent 人工确认锁与自动测试示意'>
       <rect x='14' y='14' width='292' height='158' rx='12' fill='#ffffff' stroke='#e3dac7' />
-      {/* 模拟浏览器窗口 */}
       <rect x='26' y='26' width='186' height='134' rx='9' fill='#faf6ec' stroke='#e3dac7' />
       <circle cx='38' cy='37' r='3' fill='#d96348' />
       <circle cx='48' cy='37' r='3' fill='#d9a048' />
@@ -114,8 +126,8 @@ function QaAgentIllustration() {
       <text x='188' y='99' textAnchor='middle' fill='#2f6f55' fontSize='8' fontWeight='700'>✓</text>
       <rect x='36' y='116' width='166' height='32' rx='6' fill='#ffffff' stroke='rgba(47,111,85,0.4)' />
       <text x='46' y='135' fill='#2f6f55' fontSize='8' fontWeight='600'>03. 沉淀为标准回归脚本</text>
-      {/* 右侧契约锁卡片 */}
       <rect x='224' y='34' width='70' height='118' rx='10' fill='#ffffff' stroke='#a8442e' strokeWidth='1.3' />
+      <circle cx='259' cy='64' r='16' fill='none' stroke='#2f6f55' strokeWidth='1.1' className={s.svgPulseRing} />
       <circle cx='259' cy='64' r='14' fill='rgba(47,111,85,0.12)' />
       <text x='259' y='68' textAnchor='middle' fill='#2f6f55' fontSize='12' fontWeight='700'>🔒</text>
       <text x='259' y='93' textAnchor='middle' fill='#2e2b24' fontSize='8.5' fontWeight='700'>方案已锁定</text>
@@ -139,20 +151,21 @@ function LightIsleIllustration() {
       <text x='46' y='113' fill='#2e2b24' fontSize='7.5'>🎬 家庭影院 · 海报墙</text>
       <rect x='38' y='126' width='96' height='20' rx='6' fill='rgba(47,111,85,0.1)' />
       <text x='46' y='139' fill='#2f6f55' fontSize='7.5' fontWeight='600'>⚡ 插件 0MB 按需唤醒</text>
-      {/* 右侧海报墙缩略图栅格 */}
-      {[
-        { x: 160, y: 28, c: '#d9c5a3' },
-        { x: 204, y: 28, c: '#c76b54' },
-        { x: 248, y: 28, c: '#7fa18f' },
-        { x: 160, y: 94, c: '#8b99ab' },
-        { x: 204, y: 94, c: '#d8b4a0' },
-        { x: 248, y: 94, c: '#9db19e' }
-      ].map((tile, idx) => (
-        <g key={idx} transform={`translate(${tile.x}, ${tile.y})`}>
-          <rect width='38' height='56' rx='6' fill={tile.c} opacity='0.36' stroke='#e3dac7' />
-          <rect x='6' y='40' width='26' height='4' rx='2' fill='#2e2b24' opacity='0.45' />
-        </g>
-      ))}
+      <g className={s.svgFloatSlow}>
+        {[
+          { x: 160, y: 28, c: '#d9c5a3' },
+          { x: 204, y: 28, c: '#c76b54' },
+          { x: 248, y: 28, c: '#7fa18f' },
+          { x: 160, y: 94, c: '#8b99ab' },
+          { x: 204, y: 94, c: '#d8b4a0' },
+          { x: 248, y: 94, c: '#9db19e' }
+        ].map((tile, idx) => (
+          <g key={idx} transform={`translate(${tile.x}, ${tile.y})`}>
+            <rect width='38' height='56' rx='6' fill={tile.c} opacity='0.38' stroke='#e3dac7' />
+            <rect x='6' y='40' width='26' height='4' rx='2' fill='#2e2b24' opacity='0.45' />
+          </g>
+        ))}
+      </g>
     </svg>
   )
 }
@@ -161,21 +174,24 @@ function ParaphrasingIllustration() {
   return (
     <svg viewBox='0 0 320 185' className={s.projectArtSvg} role='img' aria-label='Paraphrasing Tool 文本对比改写示意'>
       <rect x='14' y='14' width='292' height='158' rx='12' fill='#ffffff' stroke='#e3dac7' />
-      <rect x='26' y='28' width='126' height='130' rx='8' fill='#fff9f7' stroke='rgba(168,68,46,0.28)' />
+      <rect x='26' y='28' width='122' height='130' rx='8' fill='#fff9f7' stroke='rgba(168,68,46,0.28)' />
       <text x='36' y='46' fill='#a8442e' fontSize='8.5' fontWeight='700'>原始查重片段</text>
-      <rect x='36' y='58' width='104' height='7' rx='3.5' fill='rgba(168,68,46,0.22)' />
-      <rect x='36' y='72' width='88' height='7' rx='3.5' fill='rgba(168,68,46,0.22)' />
-      <rect x='36' y='86' width='96' height='7' rx='3.5' fill='rgba(168,68,46,0.14)' />
+      <rect x='36' y='58' width='100' height='7' rx='3.5' fill='rgba(168,68,46,0.22)' />
+      <rect x='36' y='72' width='84' height='7' rx='3.5' fill='rgba(168,68,46,0.22)' />
+      <rect x='36' y='86' width='92' height='7' rx='3.5' fill='rgba(168,68,46,0.14)' />
       <rect x='36' y='114' width='68' height='18' rx='6' fill='#a8442e' />
       <text x='70' y='126' textAnchor='middle' fill='#fcfaf4' fontSize='7.5'>高重复标记</text>
-      <text x='160' y='97' textAnchor='middle' fill='#a8442e' fontSize='13' fontWeight='700'>→</text>
-      <rect x='168' y='28' width='126' height='130' rx='8' fill='#f6fbf8' stroke='rgba(47,111,85,0.34)' />
-      <text x='178' y='46' fill='#2f6f55' fontSize='8.5' fontWeight='700'>AI 语义润色结果</text>
-      <rect x='178' y='58' width='106' height='7' rx='3.5' fill='rgba(47,111,85,0.26)' />
-      <rect x='178' y='72' width='92' height='7' rx='3.5' fill='rgba(47,111,85,0.26)' />
-      <rect x='178' y='86' width='100' height='7' rx='3.5' fill='rgba(47,111,85,0.16)' />
-      <rect x='178' y='114' width='78' height='18' rx='6' fill='#2f6f55' />
-      <text x='217' y='126' textAnchor='middle' fill='#fcfaf4' fontSize='7.5'>保留原意对比</text>
+      <path d='M148 93 L172 93' stroke='#a8442e' strokeWidth='1.8' fill='none' className={s.signalPath} />
+      <circle r='3' fill='#2f6f55'>
+        <animateMotion dur='1.6s' repeatCount='indefinite' path='M148 93 L172 93' />
+      </circle>
+      <rect x='172' y='28' width='122' height='130' rx='8' fill='#f6fbf8' stroke='rgba(47,111,85,0.34)' />
+      <text x='182' y='46' fill='#2f6f55' fontSize='8.5' fontWeight='700'>AI 语义润色结果</text>
+      <rect x='182' y='58' width='102' height='7' rx='3.5' fill='rgba(47,111,85,0.26)' />
+      <rect x='182' y='72' width='88' height='7' rx='3.5' fill='rgba(47,111,85,0.26)' />
+      <rect x='182' y='86' width='96' height='7' rx='3.5' fill='rgba(47,111,85,0.16)' />
+      <rect x='182' y='114' width='78' height='18' rx='6' fill='#2f6f55' />
+      <text x='221' y='126' textAnchor='middle' fill='#fcfaf4' fontSize='7.5'>保留原意对比</text>
     </svg>
   )
 }
@@ -184,16 +200,18 @@ function RomanceHubIllustration() {
   return (
     <svg viewBox='0 0 320 185' className={s.projectArtSvg} role='img' aria-label='锦书跨端协作应用示意'>
       <rect x='14' y='14' width='292' height='158' rx='12' fill='#ffffff' stroke='#e3dac7' />
-      {/* Web 看板 */}
-      <rect x='26' y='28' width='174' height='130' rx='9' fill='#faf6ec' stroke='#e3dac7' />
+      <rect x='26' y='28' width='170' height='130' rx='9' fill='#faf6ec' stroke='#e3dac7' />
       <text x='38' y='47' fill='#2e2b24' fontSize='9.5' fontWeight='700'>锦书 · 云阁任务板</text>
-      <rect x='38' y='58' width='150' height='26' rx='6' fill='#ffffff' stroke='#e3dac7' />
+      <rect x='38' y='58' width='146' height='26' rx='6' fill='#ffffff' stroke='#e3dac7' />
       <text x='48' y='74' fill='#2e2b24' fontSize='8'>✦ 今日心诺任务 · +20 积分</text>
-      <rect x='38' y='90' width='150' height='26' rx='6' fill='#ffffff' stroke='#e3dac7' />
+      <rect x='38' y='90' width='146' height='26' rx='6' fill='#ffffff' stroke='#e3dac7' />
       <text x='48' y='106' fill='#2e2b24' fontSize='8'>🎁 心愿赠礼兑换记录</text>
-      <rect x='38' y='122' width='150' height='24' rx='6' fill='rgba(168,68,46,0.08)' />
+      <rect x='38' y='122' width='146' height='24' rx='6' fill='rgba(168,68,46,0.08)' />
       <text x='48' y='137' fill='#a8442e' fontSize='8' fontWeight='600'>✉ 私语留言 · 实时多端同步</text>
-      {/* 右侧移动端框 */}
+      <path d='M196 93 L214 93' stroke='#2f6f55' strokeWidth='1.8' fill='none' className={s.signalPath} />
+      <circle r='2.8' fill='#a8442e'>
+        <animateMotion dur='1.5s' repeatCount='indefinite' path='M196 93 L214 93' />
+      </circle>
       <rect x='214' y='26' width='78' height='134' rx='12' fill='#ffffff' stroke='#2e2b24' strokeWidth='1.4' />
       <rect x='241' y='32' width='24' height='3' rx='1.5' fill='#d4cab4' />
       <rect x='222' y='44' width='62' height='34' rx='6' fill='#f6f2e9' />
@@ -210,7 +228,6 @@ function LexiLoopIllustration() {
   return (
     <svg viewBox='0 0 320 185' className={s.projectArtSvg} role='img' aria-label='LexiLoop 词环记忆曲线与词卡示意'>
       <rect x='14' y='14' width='292' height='158' rx='12' fill='#ffffff' stroke='#e3dac7' />
-      {/* 左侧词汇卡 */}
       <rect x='26' y='28' width='134' height='130' rx='9' fill='#faf6ec' stroke='#e3dac7' />
       <text x='38' y='48' fill='#a8442e' fontSize='8' fontWeight='600'>AI 结构化词条卡</text>
       <text x='38' y='72' fill='#2e2b24' fontSize='15' fontWeight='700'>Resilient</text>
@@ -220,12 +237,15 @@ function LexiLoopIllustration() {
       <text x='63' y='132' textAnchor='middle' fill='#fcfaf4' fontSize='7.5' fontWeight='600'>已掌握</text>
       <rect x='94' y='118' width='52' height='22' rx='6' fill='#ffffff' stroke='#e3dac7' />
       <text x='120' y='132' textAnchor='middle' fill='#645e50' fontSize='7.5'>再巩固</text>
-      {/* 右侧记忆曲线 */}
       <rect x='172' y='28' width='122' height='130' rx='9' fill='#ffffff' stroke='#e3dac7' />
       <text x='184' y='47' fill='#2e2b24' fontSize='8.5' fontWeight='700'>智能间隔复习曲线</text>
-      <path d='M184 132 Q210 68 232 95 T282 54' stroke='#2f6f55' strokeWidth='2.2' fill='none' />
-      <circle cx='232' cy='95' r='3.5' fill='#a8442e' />
-      <circle cx='282' cy='54' r='3.5' fill='#2f6f55' />
+      <path d='M184 132 Q210 68 232 95 T282 54' stroke='rgba(47,111,85,0.2)' strokeWidth='2.2' fill='none' />
+      <path d='M184 132 Q210 68 232 95 T282 54' stroke='#2f6f55' strokeWidth='2.2' fill='none' className={s.svgDrawLine} />
+      <circle r='3.5' fill='#a8442e'>
+        <animateMotion dur='3.2s' repeatCount='indefinite' path='M184 132 Q210 68 232 95 T282 54' />
+      </circle>
+      <circle cx='282' cy='54' r='5.5' fill='none' stroke='#2f6f55' strokeWidth='1.1' className={s.svgPulseRing} />
+      <circle cx='282' cy='54' r='3.2' fill='#2f6f55' />
       <text x='184' y='147' fill='#7c7565' fontSize='7'>本地离线存储 · 云端同步</text>
     </svg>
   )
@@ -281,11 +301,15 @@ function TiltProjectCard({ project }: { project: PortfolioProject }) {
     const el = cardRef.current
     if (!el) return
     const rect = el.getBoundingClientRect()
-    const px = (e.clientX - rect.left) / rect.width - 0.5
-    const py = (e.clientY - rect.top) / rect.height - 0.5
+    const rx = (e.clientX - rect.left) / rect.width
+    const ry = (e.clientY - rect.top) / rect.height
+    const px = rx - 0.5
+    const py = ry - 0.5
     cancelAnimationFrame(rafRef.current)
     rafRef.current = requestAnimationFrame(() => {
-      el.style.transform = `perspective(900px) rotateX(${(-py * 3.5).toFixed(2)}deg) rotateY(${(px * 3.5).toFixed(2)}deg) translateY(-3px)`
+      el.style.setProperty('--gx', `${(rx * 100).toFixed(1)}%`)
+      el.style.setProperty('--gy', `${(ry * 100).toFixed(1)}%`)
+      el.style.transform = `perspective(900px) rotateX(${(-py * 4.2).toFixed(2)}deg) rotateY(${(px * 4.2).toFixed(2)}deg) translateY(-4px)`
     })
   }
 
@@ -343,9 +367,18 @@ function TiltProjectCard({ project }: { project: PortfolioProject }) {
 
 export default function OpenSourceMatrix() {
   const [filter, setFilter] = useState<FilterKey>('all')
+  const [viewMode, setViewMode] = useState<ViewMode>('cards')
 
   const filtered =
     filter === 'all' ? projects : projects.filter(item => item.category === filter)
+
+  const counts: Record<ProjectCategory, number> = {
+    agent: projects.filter(p => p.category === 'agent').length,
+    systems: projects.filter(p => p.category === 'systems').length,
+    fullstack: projects.filter(p => p.category === 'fullstack').length
+  }
+
+  const maxLog = Math.log10(12000)
 
   return (
     <section id='opensource' className={s.section}>
@@ -362,6 +395,45 @@ export default function OpenSourceMatrix() {
         </div>
       </Reveal>
 
+      {/* 可点击开源领域分布堆叠条 */}
+      <div className={s.distBarWrap}>
+        <div className={s.distBarTop}>
+          <span>
+            开源作品领域分布（点击色块可快速筛选） · 共 {githubTelemetry.totalRepos} 个仓库 / {githubTelemetry.originalRepos} 个原创
+          </span>
+          <span className={s.repoSnapshot}>Snapshot · {githubTelemetry.snapshotDate}</span>
+        </div>
+        <div className={s.distBarTrack}>
+          {(['agent', 'systems', 'fullstack'] as ProjectCategory[]).map(cat => (
+            <button
+              key={cat}
+              type='button'
+              onClick={() => setFilter(prev => (prev === cat ? 'all' : cat))}
+              title={`筛选：${CATEGORY_COLORS[cat].label}`}
+              className={s.distSegment}
+              style={{
+                flex: counts[cat],
+                background: CATEGORY_COLORS[cat].color,
+                opacity: filter === 'all' || filter === cat ? 1 : 0.28
+              }}
+            />
+          ))}
+        </div>
+        <div className={s.distLegend}>
+          {(['agent', 'systems', 'fullstack'] as ProjectCategory[]).map(cat => (
+            <button
+              key={cat}
+              type='button'
+              onClick={() => setFilter(prev => (prev === cat ? 'all' : cat))}
+              className={s.distLegendBtn}
+              style={{ fontWeight: filter === cat ? 700 : 400, color: filter === cat ? 'var(--red)' : undefined }}>
+              <span className={s.distDot} style={{ background: CATEGORY_COLORS[cat].color }} />
+              {CATEGORY_COLORS[cat].label} ({counts[cat]})
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className={s.filterBar}>
         <div className={s.filterGroup} role='tablist' aria-label='按项目方向筛选'>
           {FILTER_OPTIONS.map(opt => (
@@ -376,21 +448,87 @@ export default function OpenSourceMatrix() {
             </button>
           ))}
         </div>
-        <span className={s.repoSnapshot}>
-          GitHub Snapshot · {githubTelemetry.snapshotDate} · {filtered.length} 件重点作品
-        </span>
+
+        <div className={s.segmented} role='tablist' aria-label='视图模式切换'>
+          <button
+            type='button'
+            role='tab'
+            aria-selected={viewMode === 'cards'}
+            onClick={() => setViewMode('cards')}
+            className={`${s.segBtn} ${viewMode === 'cards' ? s.segBtnActive : ''}`}>
+            卡片视图
+          </button>
+          <button
+            type='button'
+            role='tab'
+            aria-selected={viewMode === 'matrix'}
+            onClick={() => setViewMode('matrix')}
+            className={`${s.segBtn} ${viewMode === 'matrix' ? s.segBtnActive : ''}`}>
+            数据对比图
+          </button>
+        </div>
       </div>
 
-      <div className={s.projectGrid}>
-        {filtered.map((project, i) => (
-          <div
-            key={`${filter}-${project.repo}`}
-            className={s.projectCardEnter}
-            style={{ animationDelay: `${Math.min(i * 45, 220)}ms` }}>
-            <TiltProjectCard project={project} />
+      {viewMode === 'cards' ? (
+        <div className={s.projectGrid}>
+          {filtered.map((project, i) => (
+            <div
+              key={`${filter}-${project.repo}`}
+              className={s.projectCardEnter}
+              style={{ animationDelay: `${Math.min(i * 50, 240)}ms` }}>
+              <TiltProjectCard project={project} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div key={`matrix-${filter}`} className={s.matrixChartCard}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+            <strong style={{ fontFamily: 'var(--font-serif)', fontSize: 18 }}>
+              社区影响力与迭代深度对比（对数刻度 · 点击直达仓库）
+            </strong>
+            <span className={s.repoSnapshot}>{filtered.length} 件重点作品</span>
           </div>
-        ))}
-      </div>
+          {filtered.map(project => {
+            const metricScore = project.stars > 0 ? Math.log10(project.stars + 10) / maxLog : 0.22
+            const barWidth = Math.max(16, Math.min(100, Math.round(metricScore * 100)))
+            return (
+              <a
+                key={project.repo}
+                href={project.url}
+                target='_blank'
+                rel='noreferrer'
+                className={s.matrixChartRow}>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--ink)' }}>
+                    {project.displayName}
+                  </div>
+                  <div style={{ fontSize: 10.5, fontFamily: 'var(--mono)', color: 'var(--faint)' }}>
+                    {project.stack}
+                  </div>
+                </div>
+                <div className={s.matrixBarTrack}>
+                  <div
+                    className={s.matrixBarFill}
+                    style={{
+                      width: `${barWidth}%`,
+                      background: `linear-gradient(90deg, ${CATEGORY_COLORS[project.category].color}, var(--jade))`
+                    }}
+                  />
+                </div>
+                <div style={{ textAlign: 'right', fontFamily: 'var(--mono)', fontSize: 11.5 }}>
+                  <span style={{ color: 'var(--red)', fontWeight: 700 }}>
+                    {project.stars >= 1000
+                      ? `★ ${(project.stars / 1000).toFixed(1)}K+`
+                      : project.stars > 0
+                        ? `★ ${project.stars}`
+                        : project.badge ?? 'Active'}
+                  </span>
+                </div>
+              </a>
+            )
+          })}
+        </div>
+      )}
 
       <Reveal variant='fade' delay={120}>
         <div className={s.extrasWrap}>
