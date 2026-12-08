@@ -1,4 +1,5 @@
 import BLOG from '@/blog.config'
+import Link from 'next/link'
 
 /**
  * 统一页脚 · 远山剪影 + 竖排站名 + 个人品牌
@@ -26,21 +27,25 @@ export default function Footer() {
         {/* 中心信息 */}
         <div className='text-center text-xs leading-loose tracking-[0.2em] text-ink-faint'>
           <span className='mb-3 block text-base text-cinnabar'>⁂</span>
-          <span className='text-ink-soft'>{BLOG.AUTHOR}</span> · {new Date().getFullYear()}
+          <span className='text-ink-soft'>lengsukq</span> · {new Date().getFullYear()}
           <br />
           <span className='text-ink-faint/80'>{BLOG.BIO}</span>
-          {BLOG.GITHUB && (
-            <>
-              <br />
+          <div className='mt-2 flex flex-wrap items-center justify-center gap-4'>
+            <Link
+              href='/about'
+              className='ink-underline inline-block tracking-[0.18em] text-ink-faint transition-colors duration-300 hover:text-cinnabar'>
+              AI Agent 个人主页 ⟶
+            </Link>
+            {BLOG.GITHUB && (
               <a
                 href={BLOG.GITHUB}
                 target='_blank'
                 rel='noreferrer'
-                className='ink-underline mt-2 inline-block tracking-[0.18em] text-ink-faint transition-colors duration-300 hover:text-cinnabar'>
+                className='ink-underline inline-block tracking-[0.18em] text-ink-faint transition-colors duration-300 hover:text-cinnabar'>
                 GitHub · {BLOG.GITHUB.replace('https://github.com/', '')} ⟶
               </a>
-            </>
-          )}
+            )}
+          </div>
         </div>
 
         {/* 右侧装饰 */}

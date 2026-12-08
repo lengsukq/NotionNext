@@ -8,7 +8,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { PortfolioHero } from '@/components/PortfolioHero'
-import { projects } from '@/lib/portfolio'
+import { githubTelemetry, projects } from '@/lib/portfolio'
 
 interface Props {
   posts: Post[]
@@ -83,7 +83,7 @@ export default function Home({ posts }: Props) {
       <section id='top' className='relative min-h-[740px] h-[100svh] overflow-hidden bg-[#16140f] sm:min-h-[680px]'>
         <nav aria-label='首页导航' className='absolute inset-x-0 top-0 z-20 mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6 text-paper/85 md:px-10'>
           <a href='#top' className='text-xs tracking-[0.25em]'>冷苏 · 手记</a>
-          <div className='flex items-center gap-4 text-xs tracking-widest sm:gap-7'><a href='#about' className='hover:text-paper'>关于</a><a href='#projects' className='hover:text-paper'>作品</a><Link href='/posts' className='hover:text-paper'>手记</Link><a href={BLOG.GITHUB} target='_blank' rel='noreferrer' className='hover:text-paper'>GitHub ↗</a></div>
+          <div className='flex items-center gap-4 text-xs tracking-widest sm:gap-7'><Link href='/about' className='hover:text-paper'>AI 主页</Link><a href='#about' className='hover:text-paper'>关于</a><a href='#projects' className='hover:text-paper'>作品</a><Link href='/posts' className='hover:text-paper'>手记</Link><a href={BLOG.GITHUB} target='_blank' rel='noreferrer' className='hover:text-paper'>GitHub ↗</a></div>
         </nav>
         {/* 背景封面 · 视差 + 鼠标微动（包裹层）+ Ken Burns（图片层） */}
         <div
@@ -173,8 +173,8 @@ export default function Home({ posts }: Props) {
             <span className='h-px w-16 bg-paper/40' />
           </div>
 
-          <div className='animate-fade-up mt-7 text-xs tracking-[0.18em] text-paper/85' style={{animationDelay:'1.3s'}}>我是{BLOG.AUTHOR} · 全栈开发者 · 独立产品创作者</div>
-          <div className='animate-fade-up mt-6 flex flex-wrap justify-center gap-3' style={{animationDelay:'1.45s'}}><a href='#projects' className='border border-paper/65 px-6 py-2.5 text-xs tracking-[0.18em] text-paper transition-colors hover:bg-paper hover:text-ink'>观我之作 ⟶</a><a href='#about' className='border border-paper/25 px-6 py-2.5 text-xs tracking-[0.18em] text-paper/85 transition-colors hover:border-paper'>关于冷苏</a></div>
+          <div className='animate-fade-up mt-7 text-xs tracking-[0.18em] text-paper/85' style={{animationDelay:'1.3s'}}>我是 lengsukq · AI 应用 / Agent 工程师 · 全栈创作者</div>
+          <div className='animate-fade-up mt-6 flex flex-wrap justify-center gap-3' style={{animationDelay:'1.45s'}}><Link href='/about' className='border border-paper/65 px-6 py-2.5 text-xs tracking-[0.18em] text-paper transition-colors hover:bg-paper hover:text-ink'>AI Agent 实力主页 ⟶</Link><a href='#projects' className='border border-paper/25 px-6 py-2.5 text-xs tracking-[0.18em] text-paper/85 transition-colors hover:border-paper'>观我之作</a></div>
 
           {/* 站点统计 */}
           <div
@@ -184,7 +184,7 @@ export default function Home({ posts }: Props) {
             <span className='h-4 w-px bg-paper/25' />
             <StatNumber value={projects.length} label='件作品' />
             <span className='h-4 w-px bg-paper/25' />
-            <StatNumber value={projects.reduce((sum,p)=>sum+p.stars,0)} label='Stars' />
+            <StatNumber value={githubTelemetry.totalStars} label='Stars' />
           </div>
         </div>
 
