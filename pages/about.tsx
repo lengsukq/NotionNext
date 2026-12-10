@@ -1,3 +1,5 @@
+import { AboutLocaleProvider, resolveAboutLocale, useAboutTranslation, type AboutLocale } from '@/lib/about-i18n'
+import type { GetServerSideProps } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
@@ -8,10 +10,10 @@ import OpenSourceMatrix from '@/components/about/OpenSourceMatrix'
 import Footer from '@/components/Footer'
 import Reveal from '@/components/Reveal'
 import { githubTelemetry } from '@/lib/portfolio'
-import { candidateProfile, heroMetrics, type CoreMetric } from '@/lib/profile'
+import { candidateProfile as raw_candidateProfile, heroMetrics as raw_heroMetrics, type CoreMetric } from '@/lib/profile'
 import s from '@/styles/about.module.css'
 
-const HIGHLIGHTS_FEED = [
+const raw_HIGHLIGHTS_FEED = [
   {
     tag: '开源贡献',
     text: '11.5K+ Stars 多平台 AI 机器人 WeChat Bot 核心第二贡献者',
@@ -38,7 +40,7 @@ const HIGHLIGHTS_FEED = [
   }
 ]
 
-const NAV_ITEMS = [
+const raw_NAV_ITEMS = [
   { id: 'agent-lab', href: '#agent-lab', label: 'AI 实战能力' },
   { id: 'commercial', href: '#commercial', label: '商业落地' },
   { id: 'opensource', href: '#opensource', label: '开源代表作' },
@@ -57,6 +59,8 @@ function ChapterDivider() {
 }
 
 function MetricMiniChart({ index, visible }: { index: number; visible: boolean }) {
+  const { t, localize, locale, setLocale } = useAboutTranslation()
+
   if (index === 0) {
     return (
       <div className={s.metricViz} aria-hidden='true'>
@@ -108,14 +112,14 @@ function MetricMiniChart({ index, visible }: { index: number; visible: boolean }
       <div className={s.metricViz} aria-hidden='true'>
         <div className={s.metricCompareRow}>
           <div className={s.metricCompareItem}>
-            <span>优化前</span>
+            <span>{t("优化前")}</span>
             <div className={s.metricMiniTrack}>
               <div className={s.metricMiniFillOld} style={{ width: visible ? '100%' : '0%' }} />
             </div>
             <span>500ms</span>
           </div>
           <div className={s.metricCompareItem}>
-            <span style={{ color: 'var(--jade)', fontWeight: 600 }}>优化后</span>
+            <span style={{ color: 'var(--jade)', fontWeight: 600 }}>{t("优化后")}</span>
             <div className={s.metricMiniTrack}>
               <div className={s.metricMiniFillNew} style={{ width: visible ? '16%' : '0%' }} />
             </div>
@@ -130,14 +134,14 @@ function MetricMiniChart({ index, visible }: { index: number; visible: boolean }
     <div className={s.metricViz} aria-hidden='true'>
       <div className={s.metricCompareRow}>
         <div className={s.metricCompareItem}>
-          <span>优化前</span>
+          <span>{t("优化前")}</span>
           <div className={s.metricMiniTrack}>
             <div className={s.metricMiniFillOld} style={{ width: visible ? '100%' : '0%' }} />
           </div>
           <span>1500MB</span>
         </div>
         <div className={s.metricCompareItem}>
-          <span style={{ color: 'var(--jade)', fontWeight: 600 }}>优化后</span>
+          <span style={{ color: 'var(--jade)', fontWeight: 600 }}>{t("优化后")}</span>
           <div className={s.metricMiniTrack}>
             <div className={s.metricMiniFillNew} style={{ width: visible ? '20%' : '0%' }} />
           </div>
@@ -215,7 +219,13 @@ function AnimatedMetric({ metric, index }: { metric: CoreMetric; index: number }
   )
 }
 
-export default function AboutPage() {
+function AboutPageContent() {
+  const { t, localize, locale, setLocale } = useAboutTranslation()
+  const HIGHLIGHTS_FEED = localize(raw_HIGHLIGHTS_FEED)
+  const NAV_ITEMS = localize(raw_NAV_ITEMS)
+  const candidateProfile = localize(raw_candidateProfile)
+  const heroMetrics = localize(raw_heroMetrics)
+
   const [activeFeed, setActiveFeed] = useState(0)
   const [feedCycle, setFeedCycle] = useState(0)
   const [feedPaused, setFeedPaused] = useState(false)
@@ -290,9 +300,9 @@ export default function AboutPage() {
     try {
       await navigator.clipboard.writeText(candidateProfile.email)
       setCopied(true)
-      setToast(`已复制联系邮箱：${candidateProfile.email}`)
+      setToast(`${t("已复制联系邮箱：")}${candidateProfile.email}`)
     } catch {
-      setToast(`联系邮箱：${candidateProfile.email}`)
+      setToast(`${t("联系邮箱：")}${candidateProfile.email}`)
     }
     window.setTimeout(() => {
       setToast(null)
@@ -301,12 +311,12 @@ export default function AboutPage() {
   }
 
   return (
-    <div id='top' className={s.page}>
+    <div id='top' lang={locale === 'zh' ? 'zh-CN' : 'en'} className={s.page}>
       <Head>
-        <title>{`${candidateProfile.alias} · AI 应用与 Agent 工程主页`}</title>
+        <title>{`${candidateProfile.alias}${t(" · AI 应用与 Agent 工程主页")}`}</title>
         <meta
           name='description'
-          content='lengsukq 个人工程介绍页：专注 AI 应用开发、Agent 工程实践、高星开源贡献与商业化全栈落地。'
+          content={t("lengsukq 个人工程介绍页：专注 AI 应用开发、Agent 工程实践、高星开源贡献与商业化全栈落地。")}
         />
       </Head>
 
@@ -319,13 +329,13 @@ export default function AboutPage() {
       <header className={`${s.topNav} ${scrolled ? s.topNavScrolled : ''}`}>
         <div className={s.topNavInner}>
           <Link href='/' className={s.brandMark}>
-            <img src='/logo.png' alt='lengsukq 印章' className={s.brandSeal} />
+            <img src='/logo.png' alt={t("lengsukq 印章")} className={s.brandSeal} />
             <span>
               lengsukq<em className={s.brandSub}> · AI AGENT ENGINEER</em>
             </span>
           </Link>
 
-          <nav aria-label='个人介绍页导航' className={s.navLinks}>
+          <nav aria-label={t("个人介绍页导航")} className={s.navLinks}>
             {NAV_ITEMS.map(item => (
               <a
                 key={item.href}
@@ -334,9 +344,7 @@ export default function AboutPage() {
                 {item.label}
               </a>
             ))}
-            <Link href='/posts' className={s.navLink}>
-              技术手记
-            </Link>
+            <Link href='/posts' className={s.navLink}>{t("技术手记")}</Link>
             <a
               href={candidateProfile.githubUrl}
               target='_blank'
@@ -345,6 +353,10 @@ export default function AboutPage() {
               GitHub ↗
             </a>
           </nav>
+          <div className={s.languageSwitch} role='group' aria-label={locale === 'zh' ? '页面语言' : 'Page language'}>
+            <button type='button' lang='zh-CN' aria-pressed={locale === 'zh'} onClick={() => setLocale('zh')}>中文</button>
+            <button type='button' lang='en' aria-pressed={locale === 'en'} onClick={() => setLocale('en')}>EN</button>
+          </div>
         </div>
       </header>
 
@@ -372,30 +384,25 @@ export default function AboutPage() {
                 <span className={s.heroSeal}>{candidateProfile.handle}</span>
               </div>
 
-              <p className={`${s.heroHeadline} ${s.heroStagger3}`}>
-                让大模型能力不止于“能聊”，而是<em>可验证、可控成本、可商业交付</em>的真实产品。
-              </p>
+              <p className={`${s.heroHeadline} ${s.heroStagger3}`}>{t("让大模型能力不止于“能聊”，而是")}{locale === "en" ? " " : ""}<em>{t("可验证、可控成本、可商业交付")}</em>{locale === "en" ? " " : ""}{t("的真实产品。")}</p>
 
               <p className={`${s.heroSummary} ${s.heroStagger4}`}>{candidateProfile.summary}</p>
 
               <div className={`${s.heroActions} ${s.heroStagger5}`}>
-                <a href='#agent-lab' className={s.btnPrimary}>
-                  体验 AI 实战能力演示 <span className={s.btnArrowBounce} aria-hidden='true'>↓</span>
+                <a href='#agent-lab' className={s.btnPrimary}>{t("体验 AI 实战能力演示 ")}<span className={s.btnArrowBounce} aria-hidden='true'>↓</span>
                 </a>
                 <button type='button' onClick={copyEmail} className={s.btnSecondary}>
-                  {copied ? '✓ 已复制邮箱' : '✉ 复制邮箱'}
+                  {copied ? t("✓ 已复制邮箱") : t("✉ 复制邮箱")}
                 </button>
                 <a
                   href={candidateProfile.githubUrl}
                   target='_blank'
                   rel='noreferrer'
-                  className={s.btnSecondary}>
-                  GitHub 主页 ↗
-                </a>
+                  className={s.btnSecondary}>{t("GitHub 主页 ↗")}</a>
               </div>
             </div>
 
-            <aside className={s.telemetryPanel} aria-label='核心亮点概览'>
+            <aside className={s.telemetryPanel} aria-label={t("核心亮点概览")}>
               <div className={s.telemetryScanline} aria-hidden='true' />
 
               <div className={s.telemetryHeader}>
@@ -413,8 +420,8 @@ export default function AboutPage() {
                     type='button'
                     onClick={() => setFeedPaused(p => !p)}
                     className={s.telemetryPlayBtn}
-                    aria-label={feedPaused ? '恢复自动轮播' : '暂停自动轮播'}>
-                    {feedPaused ? '▶ 播放' : '⏸ 暂停'}
+                    aria-label={feedPaused ? t("恢复自动轮播") : t("暂停自动轮播")}>
+                    {feedPaused ? t("▶ 播放") : t("⏸ 暂停")}
                   </button>
                 </div>
               </div>
@@ -466,7 +473,7 @@ export default function AboutPage() {
                 </div>
                 <div className={s.miniStat}>
                   <strong>{githubTelemetry.totalStars}</strong>
-                  <span>个人库 Stars</span>
+                  <span>{t("个人库 Stars")}</span>
                 </div>
                 <div className={s.miniStat}>
                   <strong>208</strong>
@@ -498,7 +505,7 @@ export default function AboutPage() {
         <CapabilityMatrix onCopyEmail={copyEmail} emailCopied={copied} />
       </main>
 
-      <Footer />
+      <Footer locale={locale} />
 
       {toast && (
         <div role='status' aria-live='polite' className={s.toast}>
@@ -507,4 +514,14 @@ export default function AboutPage() {
       )}
     </div>
   )
+}
+
+export default function AboutPage({ initialLocale }: { initialLocale: AboutLocale }) {
+  return <AboutLocaleProvider initialLocale={initialLocale}><AboutPageContent /></AboutLocaleProvider>
+}
+
+export const getServerSideProps: GetServerSideProps<{ initialLocale: AboutLocale }> = async ({ req, res }) => {
+  res.setHeader('Cache-Control', 'private, no-store')
+  res.setHeader('Vary', 'Accept-Language, Cookie')
+  return { props: { initialLocale: resolveAboutLocale(req.cookies.about_locale, req.headers['accept-language']) } }
 }

@@ -1,10 +1,11 @@
+import { useAboutTranslation } from '@/lib/about-i18n'
 import Link from 'next/link'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import Reveal from '@/components/Reveal'
 import {
-  candidateProfile,
-  engineeringPrinciples,
-  skillDomains,
+  candidateProfile as raw_candidateProfile,
+  engineeringPrinciples as raw_engineeringPrinciples,
+  skillDomains as raw_skillDomains,
   type SkillDomain
 } from '@/lib/profile'
 import s from '@/styles/about.module.css'
@@ -18,7 +19,7 @@ interface RadarAxis {
   highlight: string
 }
 
-const RADAR_AXES: RadarAxis[] = [
+const raw_RADAR_AXES: RadarAxis[] = [
   {
     id: 'agent-orch',
     label: 'Agent 工具编排',
@@ -76,6 +77,9 @@ function CapabilityRadar({
   activeAxisId: string
   onSelectAxis: (axis: RadarAxis) => void
 }) {
+  const { t, localize, locale, setLocale } = useAboutTranslation()
+  const RADAR_AXES = localize(raw_RADAR_AXES)
+
   const cx = 160
   const cy = 148
   const maxR = 96
@@ -99,7 +103,7 @@ function CapabilityRadar({
   return (
     <div className={s.radarPanel}>
       <div className={s.radarSvgWrap}>
-        <svg viewBox='0 0 320 296' className={s.radarSvg} role='img' aria-label='六维工程能力交互雷达图'>
+        <svg viewBox='0 0 320 296' className={s.radarSvg} role='img' aria-label={t("六维工程能力交互雷达图")}>
           {levels.map(lv => {
             const pts = RADAR_AXES.map((_, idx) => {
               const p = getPoint(idx, lv)
@@ -182,9 +186,7 @@ function CapabilityRadar({
 
       <div className={s.radarInspector}>
         <div>
-          <span className={s.chapterBadge} style={{ marginBottom: 6 }}>
-            INTERACTIVE CAPABILITY RADAR · 悬停或点击维度查看佐证
-          </span>
+          <span className={s.chapterBadge} style={{ marginBottom: 6 }}>{t("INTERACTIVE CAPABILITY RADAR · 悬停或点击维度查看佐证")}</span>
           <div className={s.radarChipGrid}>
             {RADAR_AXES.map(axis => (
               <button
@@ -203,8 +205,7 @@ function CapabilityRadar({
             <h3 style={{ fontSize: 19 }}>{activeAxis.label}</h3>
             <span className={s.skillScore}>{activeAxis.score} / 100</span>
           </div>
-          <div className={s.inspectorTag} style={{ display: 'inline-block', marginBottom: 10 }}>
-            代表验证：{activeAxis.highlight}
+          <div className={s.inspectorTag} style={{ display: 'inline-block', marginBottom: 10 }}>{t("代表验证：")}{activeAxis.highlight}
           </div>
           <p style={{ margin: 0, fontSize: 13, lineHeight: 1.8, color: 'var(--soft)' }}>
             {activeAxis.proof}
@@ -305,6 +306,12 @@ export default function CapabilityMatrix({
   onCopyEmail: () => void
   emailCopied?: boolean
 }) {
+  const { t, localize, locale, setLocale } = useAboutTranslation()
+  const RADAR_AXES = localize(raw_RADAR_AXES)
+  const candidateProfile = localize(raw_candidateProfile)
+  const engineeringPrinciples = localize(raw_engineeringPrinciples)
+  const skillDomains = localize(raw_skillDomains)
+
   const [activeAxisId, setActiveAxisId] = useState<string>(RADAR_AXES[0].id)
   const contactRef = useRef<HTMLDivElement>(null)
   const contactRaf = useRef(0)
@@ -338,10 +345,8 @@ export default function CapabilityMatrix({
             <span className={s.chapterDot} />
             04 · TECHNICAL STACK &amp; PRINCIPLES
           </span>
-          <h2 className={s.sectionTitle}>全栈技术图谱与工程原则</h2>
-          <p className={s.sectionSub}>
-            跨足 AI Agent 协议栈、服务端高并发调优、Web 复杂可视化渲染以及 macOS / Android 原生开发，以清晰边界与可观测验证驱动每一次交付。
-          </p>
+          <h2 className={s.sectionTitle}>{t("全栈技术图谱与工程原则")}</h2>
+          <p className={s.sectionSub}>{t("跨足 AI Agent 协议栈、服务端高并发调优、Web 复杂可视化渲染以及 macOS / Android 原生开发，以清晰边界与可观测验证驱动每一次交付。")}</p>
         </div>
       </Reveal>
 
@@ -389,19 +394,15 @@ export default function CapabilityMatrix({
           className={s.contactCard}>
           <div>
             <span className={s.chapterBadge} style={{ color: '#e49480', marginBottom: 10 }}>
-              <span className={s.liveDot} />
-              OPEN TO OPPORTUNITIES · 求职与技术交流
-            </span>
-            <h3 className={s.contactTitle}>期待加入专注 AI Agent 与工程化落地的团队</h3>
-            <p className={s.contactDesc}>
-              意向方向：{candidateProfile.targetRoles.join(' / ')}。如果您正在寻找既熟悉大模型工具编排与工程可靠性，又能兼顾全栈与多端快速落地的工程师，欢迎随时邮件沟通或查阅代码仓库。
-            </p>
+              <span className={s.liveDot} />{t("OPEN TO OPPORTUNITIES · 求职与技术交流")}</span>
+            <h3 className={s.contactTitle}>{t("期待加入专注 AI Agent 与工程化落地的团队")}</h3>
+            <p className={s.contactDesc}>{t("意向方向：")}{candidateProfile.targetRoles.join(' / ')}{t("。如果您正在寻找既熟悉大模型工具编排与工程可靠性，又能兼顾全栈与多端快速落地的工程师，欢迎随时邮件沟通或查阅代码仓库。")}</p>
             <div className={s.tagStrip}>
-              <span>AI Agent 基建</span>
+              <span>{t("AI Agent 基建")}</span>
               <span>·</span>
-              <span>全栈商业化交付</span>
+              <span>{t("全栈商业化交付")}</span>
               <span>·</span>
-              <span>多端开源维护者</span>
+              <span>{t("多端开源维护者")}</span>
             </div>
           </div>
 
@@ -411,7 +412,7 @@ export default function CapabilityMatrix({
               onClick={onCopyEmail}
               className={`${s.contactRow} ${emailCopied ? s.contactRowCopied : ''}`}>
               <span>✉ {candidateProfile.email}</span>
-              <small>{emailCopied ? '✓ 已复制到剪贴板' : '点击复制邮箱'}</small>
+              <small>{emailCopied ? t("✓ 已复制到剪贴板") : t("点击复制邮箱")}</small>
             </button>
             <a
               href={candidateProfile.githubUrl}
@@ -419,11 +420,11 @@ export default function CapabilityMatrix({
               rel='noreferrer'
               className={s.contactRow}>
               <span>⌘ github.com/lengsukq</span>
-              <small>代表作 &amp; 11.5K+ 贡献 ↗</small>
+              <small>{t("代表作 &amp; 11.5K+ 贡献 ↗")}</small>
             </a>
             <Link href='/posts' className={s.contactRow}>
-              <span>❧ 浏览全部技术手记</span>
-              <small>技术博客 ⟶</small>
+              <span>{t("❧ 浏览全部技术手记")}</span>
+              <small>{t("技术博客 ⟶")}</small>
             </Link>
           </div>
         </div>

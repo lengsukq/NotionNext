@@ -1,17 +1,18 @@
+import { useAboutTranslation } from '@/lib/about-i18n'
 import { Fragment, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import Reveal from '@/components/Reveal'
-import { commercialCases, type CommercialCase } from '@/lib/profile'
+import { commercialCases as raw_commercialCases, type CommercialCase } from '@/lib/profile'
 import s from '@/styles/about.module.css'
 
 type AspectKey = 'challenges' | 'architecture' | 'outcomes'
 
-const ASPECT_LABELS: { key: AspectKey; label: string }[] = [
+const raw_ASPECT_LABELS: { key: AspectKey; label: string }[] = [
   { key: 'architecture', label: '核心架构' },
   { key: 'challenges', label: '难点拆解' },
   { key: 'outcomes', label: '交付成果' }
 ]
 
-const CASE_VISUAL_META: Record<
+const raw_CASE_VISUAL_META: Record<
   string,
   {
     flow: { label: string; tip: string }[]
@@ -56,6 +57,10 @@ const CASE_VISUAL_META: Record<
 }
 
 function CaseCard({ item }: { item: CommercialCase }) {
+  const { t, localize, locale, setLocale } = useAboutTranslation()
+  const ASPECT_LABELS = localize(raw_ASPECT_LABELS)
+  const CASE_VISUAL_META = localize(raw_CASE_VISUAL_META)
+
   const [aspect, setAspect] = useState<AspectKey>('architecture')
   const [activeNode, setActiveNode] = useState(0)
   const cardRef = useRef<HTMLElement>(null)
@@ -86,12 +91,12 @@ function CaseCard({ item }: { item: CommercialCase }) {
 
       <h3 className={s.caseTitle}>{item.title}</h3>
       <p className={s.caseSub}>{item.subtitle}</p>
-      <div className={s.caseRole}>角色：{item.role}</div>
+      <div className={s.caseRole}>{t("角色：")}{item.role}</div>
       <p className={s.caseSummary}>{item.summary}</p>
 
       {meta && (
         <>
-          <div className={s.caseFlowStrip} aria-label={`${item.title} 核心数据流`}>
+          <div className={s.caseFlowStrip} aria-label={`${item.title}${t(" 核心数据流")}`}>
             {meta.flow.map((node, idx) => (
               <Fragment key={node.label}>
                 <button
@@ -131,7 +136,7 @@ function CaseCard({ item }: { item: CommercialCase }) {
         className={s.caseSwitch}
         style={{ '--switch-index': activeIdx } as CSSProperties}
         role='tablist'
-        aria-label={`${item.title} 维度切换`}>
+        aria-label={`${item.title}${t(" 维度切换")}`}>
         <span className={s.caseSwitchPill} aria-hidden='true' />
         {ASPECT_LABELS.map(tab => (
           <button
@@ -180,6 +185,9 @@ function CaseCard({ item }: { item: CommercialCase }) {
 }
 
 export default function CommercialCases() {
+  const { t, localize, locale, setLocale } = useAboutTranslation()
+  const commercialCases = localize(raw_commercialCases)
+
   return (
     <section id='commercial' className={s.section}>
       <Reveal variant='blur'>
@@ -188,10 +196,8 @@ export default function CommercialCases() {
             <span className={s.chapterDot} />
             02 · PRODUCTION &amp; COMMERCIAL DELIVERY
           </span>
-          <h2 className={s.sectionTitle}>商业项目落地 · 从客户需求到生产闭环</h2>
-          <p className={s.sectionSub}>
-            不仅能做 AI 原型验证，更具备直接面向海内外客户沟通需求、搭建多端 Monorepo / Clean Architecture 服务并负责线上商业化、支付安全与运维闭环的完整交付履历。
-          </p>
+          <h2 className={s.sectionTitle}>{t("商业项目落地 · 从客户需求到生产闭环")}</h2>
+          <p className={s.sectionSub}>{t("不仅能做 AI 原型验证，更具备直接面向海内外客户沟通需求、搭建多端 Monorepo / Clean Architecture 服务并负责线上商业化、支付安全与运维闭环的完整交付履历。")}</p>
         </div>
       </Reveal>
 

@@ -3334,3 +3334,35 @@
     transition: none !important;
   }
 }
+
+/* About-only language switch remains visible outside the scrolling navigation. */
+.languageSwitch {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 3px;
+  border: 1px solid rgba(168,68,46,.22);
+  border-radius: 999px;
+  background: var(--surface);
+  gap: 2px;
+}
+.languageSwitch button {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 9px;
+  color: var(--soft);
+  background: transparent;
+  font: 600 11px/1.4 var(--mono);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.languageSwitch button[aria-pressed='true'] { color: var(--paper); background: var(--red); }
+.languageSwitch button:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+.page[lang='en'] .navLinks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.page[lang='en'] .navLink, .page[lang='en'] .navPrimary { white-space: nowrap; padding-inline: 8px; flex-shrink: 0; letter-spacing: .01em; }
+.page[lang='en'] .brandSub { display: none; }
+.page[lang='en'] .heroHeadline, .page[lang='en'] .sectionTitle { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .languageSwitch button { padding: 5px 6px; }
+  .navLinks { min-width: 0; }
+}

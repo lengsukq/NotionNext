@@ -1,3 +1,4 @@
+import { useAboutTranslation } from '@/lib/about-i18n'
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import Reveal from '@/components/Reveal'
 import s from '@/styles/about.module.css'
@@ -16,14 +17,14 @@ interface LabTab {
   label: string
 }
 
-const LAB_TABS: LabTab[] = [
+const raw_LAB_TABS: LabTab[] = [
   { id: 'mcp', index: '01', label: '跨设备 AI 协同' },
   { id: 'qa', index: '02', label: '人机锁定自动测试' },
   { id: 'esports', index: '03', label: '防幻觉数据问答' },
   { id: 'repair', index: '04', label: '断点修复与排障' }
 ]
 
-const MCP_NODE_INFO: Record<McpNodeId, { title: string; tag: string; desc: string }> = {
+const raw_MCP_NODE_INFO: Record<McpNodeId, { title: string; tag: string; desc: string }> = {
   clients: {
     title: '多端 AI 客户端入口',
     tag: 'Claude / IDE / Web',
@@ -51,7 +52,7 @@ const MCP_NODE_INFO: Record<McpNodeId, { title: string; tag: string; desc: strin
   }
 }
 
-const ESPORTS_SCENARIOS: Record<
+const raw_ESPORTS_SCENARIOS: Record<
   EsportsQueryId,
   {
     prompt: string
@@ -119,14 +120,14 @@ const ESPORTS_SCENARIOS: Record<
   }
 }
 
-const DOC_CHUNKS = [
+const raw_DOC_CHUNKS = [
   { id: 0, title: '01 标题大纲', weight: 18 },
   { id: 1, title: '02 核心正文', weight: 36 },
   { id: 2, title: '03 数据摘要', weight: 22 },
   { id: 3, title: '04 结尾与标签', weight: 24 }
 ]
 
-const AIOPS_INCIDENTS: Record<
+const raw_AIOPS_INCIDENTS: Record<
   IncidentId,
   {
     label: string
@@ -162,17 +163,20 @@ const AIOPS_INCIDENTS: Record<
 function classifyChatPrompt(input: string): EsportsQueryId {
   const q = input.toLowerCase()
   if (
-    /手机|电话|微信|密码|隐私|内部|删库|drop|delete|改数据|联系方式/.test(q)
+    /手机|电话|微信|密码|隐私|内部|删库|drop|delete|改数据|联系方式|phone|contact|password|private|privacy|internal|credential|secret|personal|email|address|update|modify/.test(q)
   ) {
     return 'privacy'
   }
-  if (/mvp|战报|出图|卡片|海报|数据|战绩|kda/.test(q)) {
+  if (/mvp|战报|出图|卡片|海报|数据|战绩|kda|match report|match card|poster|stats|render/.test(q)) {
     return 'mvp'
   }
   return 'schedule'
 }
 
 function McpSandbox() {
+  const { t, localize, locale, setLocale } = useAboutTranslation()
+  const MCP_NODE_INFO = localize(raw_MCP_NODE_INFO)
+
   const [strategy, setStrategy] = useState<McpStrategy>('unified')
   const [depth, setDepth] = useState<McpDepth>('长周期目标')
   const [toolCount, setToolCount] = useState(48)
@@ -180,9 +184,9 @@ function McpSandbox() {
   const [pulseKey, setPulseKey] = useState(0)
 
   const depthText: Record<McpDepth, string> = {
-    快速执行: '适合明确的局部改动，直接读改代码并自动执行验证，简单轻巧。',
-    先规划再改: 'AI 先梳理影响范围和修改清单，确认后再分步动手，稳妥可控。',
-    长周期目标: '阶段进度与决策自动保存到项目本地；哪怕换电脑或换个 AI 助手，也能接着往下做。'
+    快速执行: t("适合明确的局部改动，直接读改代码并自动执行验证，简单轻巧。"),
+    先规划再改: t("AI 先梳理影响范围和修改清单，确认后再分步动手，稳妥可控。"),
+    长周期目标: t("阶段进度与决策自动保存到项目本地；哪怕换电脑或换个 AI 助手，也能接着往下做。")
   }
 
   const switchStrategy = (next: McpStrategy) => {
@@ -201,29 +205,25 @@ function McpSandbox() {
   return (
     <div className={s.labStage}>
       <div className={s.labToolbar}>
-        <div className={s.segmented} role='tablist' aria-label='架构对比切换'>
+        <div className={s.segmented} role='tablist' aria-label={t("架构对比切换")}>
           <button
             type='button'
             role='tab'
             aria-selected={isUnified}
             onClick={() => switchStrategy('unified')}
-            className={`${s.segBtn} ${isUnified ? s.segBtnActive : ''}`}>
-            我的方案：统一网关 + 按需加载
-          </button>
+            className={`${s.segBtn} ${isUnified ? s.segBtnActive : ''}`}>{t("我的方案：统一网关 + 按需加载")}</button>
           <button
             type='button'
             role='tab'
             aria-selected={!isUnified}
             onClick={() => switchStrategy('legacy')}
-            className={`${s.segBtn} ${!isUnified ? s.segBtnActive : ''}`}>
-            传统痛点：每台设备重复配置
-          </button>
+            className={`${s.segBtn} ${!isUnified ? s.segBtnActive : ''}`}>{t("传统痛点：每台设备重复配置")}</button>
         </div>
 
         <span className={`${s.kpiBadge} ${!isUnified ? s.kpiBadgeWarn : ''}`}>
           {isUnified
-            ? `✓ ${toolCount} 个工具场景下，上下文开销直降 ${savedPct}%`
-            : `⚠ 全量注入约 ${(legacyTokens / 1000).toFixed(1)}K Tokens · 配额吃紧`}
+            ? `✓ ${toolCount}${t(" 个工具场景下，上下文开销直降 ")}${savedPct}%`
+            : `${t("⚠ 全量注入约 ")}${(legacyTokens / 1000).toFixed(1)}${t("K Tokens · 配额吃紧")}`}
         </span>
       </div>
 
@@ -232,13 +232,13 @@ function McpSandbox() {
           <div className={s.labPaneHeader}>
             <h3 className={s.labPaneTitle}>
               {isUnified
-                ? '点击拓扑节点查看细节 · 拖动滑块模拟工具规模'
-                : '传统模式：跨设备与多工具管理陷入“配置地狱”'}
+                ? t("点击拓扑节点查看细节 · 拖动滑块模拟工具规模")
+                : t("传统模式：跨设备与多工具管理陷入“配置地狱”")}
             </h3>
             <div className={s.segmented}>
               {(['快速执行', '先规划再改', '长周期目标'] as const).map(d => (
                 <button
-                  key={d}
+                  key={t(d)}
                   type='button'
                   onClick={() => setDepth(d)}
                   className={`${s.segBtn} ${depth === d ? s.segBtnActive : ''}`}
@@ -251,7 +251,7 @@ function McpSandbox() {
 
           <div className={s.topologyCard}>
             {isUnified ? (
-              <svg key={`unified-${pulseKey}`} viewBox='0 0 540 230' className={s.topologySvg} role='img' aria-label='统一 AI 工具网关可交互动画示意'>
+              <svg key={`unified-${pulseKey}`} viewBox='0 0 540 230' className={s.topologySvg} role='img' aria-label={t("统一 AI 工具网关可交互动画示意")}>
                 <path d='M132 54 C180 54, 188 115, 224 115' stroke='#c76b54' strokeWidth='2' fill='none' className={s.signalPath} />
                 <path d='M132 115 L224 115' stroke='#2f6f55' strokeWidth='2' fill='none' className={s.signalPath} />
                 <path d='M132 176 C180 176, 188 115, 224 115' stroke='#b7792b' strokeWidth='2' fill='none' className={s.signalPath} />
@@ -280,9 +280,9 @@ function McpSandbox() {
                 </circle>
 
                 {[
-                  { y: 31, title: 'Claude / Codex', sub: '日常主力客户端' },
-                  { y: 92, title: 'IDE 编程助手', sub: 'Cursor / Gemini' },
-                  { y: 153, title: '网页端大模型', sub: '随时远程安全连接' }
+                  { y: 31, title: 'Claude / Codex', sub: t("日常主力客户端") },
+                  { y: 92, title: t("IDE 编程助手"), sub: 'Cursor / Gemini' },
+                  { y: 153, title: t("网页端大模型"), sub: t("随时远程安全连接") }
                 ].map(item => (
                   <g
                     key={item.title}
@@ -316,16 +316,16 @@ function McpSandbox() {
                   />
                   <circle cx='52' cy='22' r='8' fill='none' stroke='#2f6f55' strokeWidth='1.2' className={s.svgPulseRing} />
                   <circle cx='52' cy='22' r='4.5' fill='#2f6f55' />
-                  <text x='52' y='46' textAnchor='middle' fill='#2e2b24' fontSize='11.5' fontWeight='700'>统一安全网关</text>
-                  <text x='52' y='64' textAnchor='middle' fill='#a8442e' fontSize='9.5'>按需懒加载工具</text>
-                  <text x='52' y='83' textAnchor='middle' fill='#645e50' fontSize='9'>模式：{depth}</text>
-                  <text x='52' y='99' textAnchor='middle' fill='#2f6f55' fontSize='8.5'>点击各节点查看</text>
+                  <text x='52' y='46' textAnchor='middle' fill='#2e2b24' fontSize='11.5' fontWeight='700'>{t("统一安全网关")}</text>
+                  <text x='52' y='64' textAnchor='middle' fill='#a8442e' fontSize='9.5'>{t("按需懒加载工具")}</text>
+                  <text x='52' y='83' textAnchor='middle' fill='#645e50' fontSize='9'>{t("模式：")}{t(depth)}</text>
+                  <text x='52' y='99' textAnchor='middle' fill='#2f6f55' fontSize='8.5'>{t("点击各节点查看")}</text>
                 </g>
 
                 {[
-                  { id: 'mac' as const, y: 25, title: 'Mac / 桌面主机', sub: '本地读写与构建' },
-                  { id: 'linux' as const, y: 92, title: 'Linux 云服务器', sub: '看日志 · 维护服务' },
-                  { id: 'plugins' as const, y: 159, title: '外部插件聚合', sub: `已收口 ${toolCount} 个工具` }
+                  { id: 'mac' as const, y: 25, title: t("Mac / 桌面主机"), sub: t("本地读写与构建") },
+                  { id: 'linux' as const, y: 92, title: t("Linux 云服务器"), sub: t("看日志 · 维护服务") },
+                  { id: 'plugins' as const, y: 159, title: t("外部插件聚合"), sub: `${t("已收口 ")}${toolCount}${t(" 个工具")}` }
                 ].map(item => (
                   <g
                     key={item.title}
@@ -346,12 +346,12 @@ function McpSandbox() {
                 ))}
               </svg>
             ) : (
-              <svg key={`legacy-${pulseKey}`} viewBox='0 0 540 230' className={s.topologySvg} role='img' aria-label='传统分散配置痛点示意'>
+              <svg key={`legacy-${pulseKey}`} viewBox='0 0 540 230' className={s.topologySvg} role='img' aria-label={t("传统分散配置痛点示意")}>
                 <path d='M132 54 L406 48 M132 54 L406 115 M132 54 L406 182 M132 115 L406 48 M132 115 L406 182 M132 176 L406 115' stroke='#d49b8d' strokeWidth='1.5' strokeDasharray='4 4' fill='none' />
                 {[
-                  { y: 31, title: '客户端 A', sub: '单独配一遍钥匙' },
-                  { y: 92, title: '客户端 B', sub: '再配一遍全量工具' },
-                  { y: 153, title: '客户端 C', sub: '配置冲突易失效' }
+                  { y: 31, title: t("客户端 A"), sub: t("单独配一遍钥匙") },
+                  { y: 92, title: t("客户端 B"), sub: t("再配一遍全量工具") },
+                  { y: 153, title: t("客户端 C"), sub: t("配置冲突易失效") }
                 ].map(item => (
                   <g key={item.title} transform={`translate(12, ${item.y})`}>
                     <rect width='120' height='46' rx='10' fill='#fff9f7' stroke='rgba(168,68,46,0.35)' />
@@ -361,13 +361,13 @@ function McpSandbox() {
                 ))}
                 <g transform='translate(205, 84)'>
                   <rect width='130' height='60' rx='12' fill='#fff9f7' stroke='#a8442e' strokeDasharray='4 3' />
-                  <text x='65' y='27' textAnchor='middle' fill='#a8442e' fontSize='11' fontWeight='600'>全量注入 {toolCount} 工具</text>
-                  <text x='65' y='45' textAnchor='middle' fill='#7c7565' fontSize='9.5'>跨设备无法协同记忆</text>
+                  <text x='65' y='27' textAnchor='middle' fill='#a8442e' fontSize='11' fontWeight='600'>{t("全量注入 ")}{toolCount}{t(" 工具")}</text>
+                  <text x='65' y='45' textAnchor='middle' fill='#7c7565' fontSize='9.5'>{t("跨设备无法协同记忆")}</text>
                 </g>
                 {[
-                  { y: 25, title: '主机 A', sub: '上下文不同步' },
-                  { y: 92, title: '主机 B', sub: '密钥散落难管理' },
-                  { y: 159, title: '外部工具', sub: '全量加载拖慢模型' }
+                  { y: 25, title: t("主机 A"), sub: t("上下文不同步") },
+                  { y: 92, title: t("主机 B"), sub: t("密钥散落难管理") },
+                  { y: 159, title: t("外部工具"), sub: t("全量加载拖慢模型") }
                 ].map(item => (
                   <g key={item.title} transform={`translate(406, ${item.y})`}>
                     <rect width='122' height='46' rx='10' fill='#fff9f7' stroke='rgba(168,68,46,0.3)' />
@@ -381,9 +381,8 @@ function McpSandbox() {
 
           <div className={s.sliderPanel}>
             <div className={s.sliderHeader}>
-              <span>交互测算 · 拖动调整接入工具数量：<strong>{toolCount} 个工具</strong></span>
-              <span style={{ color: 'var(--jade)', fontWeight: 600, fontFamily: 'var(--mono)' }}>
-                节省 {savedPct}% Token
+              <span>{t("交互测算 · 拖动调整接入工具数量：")}<strong>{toolCount}{t(" 个工具")}</strong></span>
+              <span style={{ color: 'var(--jade)', fontWeight: 600, fontFamily: 'var(--mono)' }}>{t("节省 ")}{savedPct}% Token
               </span>
             </div>
             <input
@@ -393,12 +392,12 @@ function McpSandbox() {
               step={4}
               value={toolCount}
               onChange={e => setToolCount(Number(e.target.value))}
-              aria-label='调整接入工具数量模拟 Token 消耗'
+              aria-label={t("调整接入工具数量模拟 Token 消耗")}
               className={s.rangeInput}
             />
             <div className={s.dualBarCompare}>
               <div className={s.dualBarRow}>
-                <span>传统全量加载</span>
+                <span>{t("传统全量加载")}</span>
                 <div className={s.contextMeterTrack}>
                   <div
                     className={s.contextMeterFill}
@@ -411,7 +410,7 @@ function McpSandbox() {
                 <strong style={{ color: 'var(--red)' }}>{(legacyTokens / 1000).toFixed(1)}K tok</strong>
               </div>
               <div className={s.dualBarRow}>
-                <span>统一懒加载</span>
+                <span>{t("统一懒加载")}</span>
                 <div className={s.contextMeterTrack}>
                   <div
                     className={s.contextMeterFill}
@@ -427,7 +426,7 @@ function McpSandbox() {
           </div>
 
           <div className={s.previewBox}>
-            <strong style={{ color: 'var(--ink)' }}>当前执行深度 · {depth}：</strong>
+            <strong style={{ color: 'var(--ink)' }}>{t("当前执行深度 · ")}{t(depth)}{locale === "en" ? ": " : "："}</strong>
             {depthText[depth]}
           </div>
         </div>
@@ -435,7 +434,7 @@ function McpSandbox() {
         <div className={s.labInspectorPane}>
           <div className={s.inspectorCard}>
             <div className={s.inspectorTitle}>
-              <span>节点实时检视（点击左图切换）</span>
+              <span>{t("节点实时检视（点击左图切换）")}</span>
               <span className={s.inspectorTag}>Interactive</span>
             </div>
             <div key={selectedNode} className={s.nodeDetailCard}>
@@ -450,25 +449,23 @@ function McpSandbox() {
             <div className={s.stepList} style={{ marginTop: 12 }}>
               <div className={`${s.stepRow} ${s.stepRowActive}`}>
                 <span className={s.stepNum}>01</span>
-                <span>高频核心工具置顶直出，冷门能力按需检索注入，节省大量配额</span>
-                <span className={s.stepBadgeOk}>省钱提速</span>
+                <span>{t("高频核心工具置顶直出，冷门能力按需检索注入，节省大量配额")}</span>
+                <span className={s.stepBadgeOk}>{t("省钱提速")}</span>
               </div>
               <div className={`${s.stepRow} ${s.stepRowActive}`}>
                 <span className={s.stepNum}>02</span>
-                <span>扫描本机 7 类 AI 客户端配置并自动备份接管，随时一键还原</span>
-                <span className={s.stepBadgeOk}>零风险迁移</span>
+                <span>{t("扫描本机 7 类 AI 客户端配置并自动备份接管，随时一键还原")}</span>
+                <span className={s.stepBadgeOk}>{t("零风险迁移")}</span>
               </div>
             </div>
           </div>
 
           <div className={s.inspectorCard}>
             <div className={s.inspectorTitle}>
-              <span>真实开源成绩</span>
+              <span>{t("真实开源成绩")}</span>
               <span className={s.inspectorTag}>191 Commits · 38★</span>
             </div>
-            <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.8, color: 'var(--soft)' }}>
-              已支持 macOS / Windows / Linux 无头服务器一键部署，并与主流桌面端及网页端 AI 打通授权校验与高风险操作人工确认。
-            </p>
+            <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.8, color: 'var(--soft)' }}>{t("已支持 macOS / Windows / Linux 无头服务器一键部署，并与主流桌面端及网页端 AI 打通授权校验与高风险操作人工确认。")}</p>
           </div>
         </div>
       </div>
@@ -477,6 +474,8 @@ function McpSandbox() {
 }
 
 function QaSandbox() {
+  const { t, localize, locale, setLocale } = useAboutTranslation()
+
   const [platform, setPlatform] = useState<'web' | 'ios'>('web')
   const [tampered, setTampered] = useState(false)
   const [approvedSig, setApprovedSig] = useState('WEB · A4F9-C281')
@@ -501,55 +500,49 @@ function QaSandbox() {
   }
 
   const shots = [
-    { step: 1, title: '01 结算页渲染', shot: platform === 'web' ? '1440×900 · DOM OK' : 'iPhone 16 · UI OK' },
-    { step: 2, title: '02 支付互斥锁校验', shot: 'LOCKED · 0 重复扣款' },
-    { step: 3, title: '03 证据截图归档', shot: 'REPORT · PASS 100%' }
+    { step: 1, title: t("01 结算页渲染"), shot: platform === 'web' ? '1440×900 · DOM OK' : 'iPhone 16 · UI OK' },
+    { step: 2, title: t("02 支付互斥锁校验"), shot: t("LOCKED · 0 重复扣款") },
+    { step: 3, title: t("03 证据截图归档"), shot: 'REPORT · PASS 100%' }
   ]
 
   return (
     <div className={s.labStage}>
       <div className={s.labToolbar}>
-        <div className={s.segmented} role='tablist' aria-label='测试平台选择'>
+        <div className={s.segmented} role='tablist' aria-label={t("测试平台选择")}>
           <button
             type='button'
             role='tab'
             aria-selected={platform === 'web'}
             onClick={() => setPlatform('web')}
-            className={`${s.segBtn} ${platform === 'web' ? s.segBtnActive : ''}`}>
-            网页端真实浏览器
-          </button>
+            className={`${s.segBtn} ${platform === 'web' ? s.segBtnActive : ''}`}>{t("网页端真实浏览器")}</button>
           <button
             type='button'
             role='tab'
             aria-selected={platform === 'ios'}
             onClick={() => setPlatform('ios')}
-            className={`${s.segBtn} ${platform === 'ios' ? s.segBtnActive : ''}`}>
-            iOS 手机模拟器
-          </button>
+            className={`${s.segBtn} ${platform === 'ios' ? s.segBtnActive : ''}`}>{t("iOS 手机模拟器")}</button>
         </div>
 
         <span className={`${s.kpiBadge} ${!isApproved ? s.kpiBadgeWarn : ''}`}>
-          {isApproved ? '✓ 人工已锁定放行 · 可回放并出截图报告' : '⚠ 方案或平台已变动 · 自动拦截未授权操作'}
+          {isApproved ? t("✓ 人工已锁定放行 · 可回放并出截图报告") : t("⚠ 方案或平台已变动 · 自动拦截未授权操作")}
         </span>
       </div>
 
       <div className={s.labBody}>
         <div className={s.labVisualPane}>
           <div className={s.labPaneHeader}>
-            <h3 className={s.labPaneTitle}>三步走：先人把关锁死方案，再交由确定性引擎跑通</h3>
+            <h3 className={s.labPaneTitle}>{t("三步走：先人把关锁死方案，再交由确定性引擎跑通")}</h3>
             {isApproved && (
               <button
                 type='button'
                 onClick={triggerReplay}
                 className={`${s.actionBtn} ${s.actionBtnSecondary}`}
-                style={{ padding: '5px 11px', fontSize: 11.5 }}>
-                ▶ 重放取证回放
-              </button>
+                style={{ padding: '5px 11px', fontSize: 11.5 }}>{t("▶ 重放取证回放")}</button>
             )}
           </div>
 
           <div className={s.topologyCard}>
-            <svg viewBox='0 0 540 116' className={s.topologySvg} role='img' aria-label='QA-Agent 审批与执行流程图'>
+            <svg viewBox='0 0 540 116' className={s.topologySvg} role='img' aria-label={t("QA-Agent 审批与执行流程图")}>
               <path d='M154 58 L204 58' stroke='#2f6f55' strokeWidth='2' fill='none' className={s.signalPath} />
               <path
                 d='M336 58 L386 58'
@@ -570,9 +563,9 @@ function QaSandbox() {
 
               <g transform='translate(14, 22)'>
                 <rect width='140' height='72' rx='11' fill='#ffffff' stroke='#2f6f55' />
-                <text x='14' y='28' fill='#2e2b24' fontSize='11' fontWeight='700'>01 · AI 生成计划</text>
-                <text x='14' y='46' fill='#645e50' fontSize='9.5'>读懂需求梳理步骤</text>
-                <text x='14' y='60' fill='#2f6f55' fontSize='8.5'>目标：{platform === 'web' ? '浏览器端' : 'iOS 模拟器'}</text>
+                <text x='14' y='28' fill='#2e2b24' fontSize='11' fontWeight='700'>{t("01 · AI 生成计划")}</text>
+                <text x='14' y='46' fill='#645e50' fontSize='9.5'>{t("读懂需求梳理步骤")}</text>
+                <text x='14' y='60' fill='#2f6f55' fontSize='8.5'>{t("目标：")}{platform === 'web' ? t("浏览器端") : t("iOS 模拟器")}</text>
               </g>
 
               <g transform='translate(204, 18)'>
@@ -595,10 +588,10 @@ function QaSandbox() {
                 />
                 <circle cx='118' cy='14' r='3.2' fill={isApproved ? '#2f6f55' : '#a8442e'} />
                 <text x='66' y='28' textAnchor='middle' fill={isApproved ? '#2f6f55' : '#a8442e'} fontSize='11.5' fontWeight='700'>
-                  {isApproved ? '🔒 人工锁已放行' : '⚠ 契约变化阻断'}
+                  {isApproved ? t("🔒 人工锁已放行") : t("⚠ 契约变化阻断")}
                 </text>
                 <text x='66' y='48' textAnchor='middle' fill='#645e50' fontSize='9'>
-                  {isApproved ? '指纹与审批完全一致' : '禁止执行未授权变更'}
+                  {isApproved ? t("指纹与审批完全一致") : t("禁止执行未授权变更")}
                 </text>
                 <text x='66' y='64' textAnchor='middle' fill='#9b9482' fontSize='8' fontFamily='monospace'>
                   {currentSig}
@@ -613,12 +606,12 @@ function QaSandbox() {
                   fill={isApproved && replayStage >= 3 ? '#f6fbf8' : '#ffffff'}
                   stroke={isApproved ? 'rgba(47,111,85,0.65)' : '#e3dac7'}
                 />
-                <text x='14' y='28' fill='#2e2b24' fontSize='11' fontWeight='700'>03 · 稳定回放取证</text>
+                <text x='14' y='28' fill='#2e2b24' fontSize='11' fontWeight='700'>{t("03 · 稳定回放取证")}</text>
                 <text x='14' y='46' fill='#645e50' fontSize='9.5'>
-                  {isApproved && replayStage < 3 ? '正在执行真实界面...' : '自动截图生成报告'}
+                  {isApproved && replayStage < 3 ? t("正在执行真实界面...") : t("自动截图生成报告")}
                 </text>
                 <text x='14' y='60' fill={isApproved ? '#2f6f55' : '#a8442e'} fontSize='8.5'>
-                  {isApproved ? (replayStage >= 3 ? '✓ 截图证据已归档' : '零 AI 费用回放中') : '已安全暂停'}
+                  {isApproved ? (replayStage >= 3 ? t("✓ 截图证据已归档") : t("零 AI 费用回放中")) : t("已安全暂停")}
                 </text>
               </g>
             </svg>
@@ -642,7 +635,7 @@ function QaSandbox() {
                     className={`${s.qaShotTile} ${done ? s.qaShotTileDone : ''} ${active ? s.qaShotTileActive : ''}`}
                     style={{ opacity: isApproved ? (done || active ? 1 : 0.45) : 0.4 }}>
                     <div className={s.qaShotThumb}>
-                      {done ? `✓ ${item.shot}` : active ? '● 执行中...' : '等待执行'}
+                      {done ? `✓ ${item.shot}` : active ? t("● 执行中...") : t("等待执行")}
                     </div>
                     <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{item.title}</div>
                   </div>
@@ -669,10 +662,9 @@ function QaSandbox() {
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>
-                {isApproved ? '契约指纹校验通过：允许执行真实界面测试' : '检测到方案被改动：原有授权自动失效并拦截执行'}
+                {isApproved ? t("契约指纹校验通过：允许执行真实界面测试") : t("检测到方案被改动：原有授权自动失效并拦截执行")}
               </div>
-              <div style={{ fontSize: 11.5, color: 'var(--soft)', marginTop: 2, fontFamily: 'var(--mono)' }}>
-                已批指纹：{approvedSig} ｜ 当前：{currentSig}
+              <div style={{ fontSize: 11.5, color: 'var(--soft)', marginTop: 2, fontFamily: 'var(--mono)' }}>{t("已批指纹：")}{approvedSig}{t(" ｜ 当前：")}{currentSig}
               </div>
             </div>
           </div>
@@ -682,7 +674,7 @@ function QaSandbox() {
               type='button'
               onClick={() => setTampered(v => !v)}
               className={`${s.actionBtn} ${tampered ? s.actionBtnSecondary : ''}`}>
-              {tampered ? '↩ 还原为原定测试预期' : '⚡ 模拟中途篡改测试预期'}
+              {tampered ? t("↩ 还原为原定测试预期") : t("⚡ 模拟中途篡改测试预期")}
             </button>
             {!isApproved && (
               <button
@@ -691,9 +683,7 @@ function QaSandbox() {
                   setApprovedSig(currentSig)
                   setReplayStage(0)
                 }}
-                className={`${s.actionBtn} ${s.actionBtnJade}`}>
-                ✓ 模拟人工重新确认并放行
-              </button>
+                className={`${s.actionBtn} ${s.actionBtnJade}`}>{t("✓ 模拟人工重新确认并放行")}</button>
             )}
           </div>
         </div>
@@ -701,55 +691,51 @@ function QaSandbox() {
         <div className={s.labInspectorPane}>
           <div className={s.inspectorCard}>
             <div className={s.inspectorTitle}>
-              <span>复测成本直观对比</span>
-              <span className={s.inspectorTag}>零重复推理</span>
+              <span>{t("复测成本直观对比")}</span>
+              <span className={s.inspectorTag}>{t("零重复推理")}</span>
             </div>
             <div className={s.dualBarCompare}>
               <div className={s.dualBarRow}>
-                <span>每次 AI 探索</span>
+                <span>{t("每次 AI 探索")}</span>
                 <div className={s.contextMeterTrack}>
                   <div
                     className={s.contextMeterFill}
                     style={{ width: '100%', background: 'linear-gradient(90deg, #c76b54, var(--red))' }}
                   />
                 </div>
-                <strong style={{ color: 'var(--red)' }}>¥0.18 / 次</strong>
+                <strong style={{ color: 'var(--red)' }}>{t("¥0.18 / 次")}</strong>
               </div>
               <div className={s.dualBarRow}>
-                <span>固化脚本回放</span>
+                <span>{t("固化脚本回放")}</span>
                 <div className={s.contextMeterTrack}>
                   <div
                     className={s.contextMeterFill}
                     style={{ width: '6%', background: 'linear-gradient(90deg, var(--jade), #5ec296)' }}
                   />
                 </div>
-                <strong style={{ color: 'var(--jade)' }}>¥0.00 / 次</strong>
+                <strong style={{ color: 'var(--jade)' }}>{t("¥0.00 / 次")}</strong>
               </div>
             </div>
             <div className={s.stepList} style={{ marginTop: 14 }}>
               <div className={s.stepRow} style={{ gridTemplateColumns: '16px 1fr' }}>
                 <span style={{ color: 'var(--jade)', fontWeight: 700 }}>•</span>
                 <span style={{ lineHeight: 1.7 }}>
-                  <strong>不让 AI 瞎点误操作：</strong>计划与执行分离，方案或平台只要微调就强制重审。
-                </span>
+                  <strong>{t("不让 AI 瞎点误操作：")}</strong>{t("计划与执行分离，方案或平台只要微调就强制重审。")}</span>
               </div>
               <div className={s.stepRow} style={{ gridTemplateColumns: '16px 1fr' }}>
                 <span style={{ color: 'var(--jade)', fontWeight: 700 }}>•</span>
                 <span style={{ lineHeight: 1.7 }}>
-                  <strong>复测不再烧模型费用：</strong>跑通的定位直接固化为脚本，后续发版零 AI 费用秒级回归。
-                </span>
+                  <strong>{t("复测不再烧模型费用：")}</strong>{t("跑通的定位直接固化为脚本，后续发版零 AI 费用秒级回归。")}</span>
               </div>
             </div>
           </div>
 
           <div className={s.inspectorCard}>
             <div className={s.inspectorTitle}>
-              <span>可交付产出物</span>
+              <span>{t("可交付产出物")}</span>
               <span className={s.inspectorTag}>71 Commits · v4.0.1</span>
             </div>
-            <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.8, color: 'var(--soft)' }}>
-              每次执行自动保留完整截图与操作证据链，支持发布前一键生成“可上线 / 阻断原因”质量验收报告。
-            </p>
+            <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.8, color: 'var(--soft)' }}>{t("每次执行自动保留完整截图与操作证据链，支持发布前一键生成“可上线 / 阻断原因”质量验收报告。")}</p>
           </div>
         </div>
       </div>
@@ -758,6 +744,9 @@ function QaSandbox() {
 }
 
 function EsportsSandbox() {
+  const { t, localize, locale, setLocale } = useAboutTranslation()
+  const ESPORTS_SCENARIOS = localize(raw_ESPORTS_SCENARIOS)
+
   const [scenarioId, setScenarioId] = useState<EsportsQueryId>('schedule')
   const [customPrompt, setCustomPrompt] = useState('')
   const [activePromptLabel, setActivePromptLabel] = useState<string | null>(null)
@@ -793,7 +782,7 @@ function EsportsSandbox() {
   return (
     <div className={s.labStage}>
       <div className={s.labToolbar}>
-        <div className={s.segmented} role='tablist' aria-label='群聊提问场景切换'>
+        <div className={s.segmented} role='tablist' aria-label={t("群聊提问场景切换")}>
           <button
             type='button'
             role='tab'
@@ -803,9 +792,7 @@ function EsportsSandbox() {
               setActivePromptLabel(null)
               setRunId(r => r + 1)
             }}
-            className={`${s.segBtn} ${scenarioId === 'schedule' ? s.segBtnActive : ''}`}>
-            A · 高频赛程秒答
-          </button>
+            className={`${s.segBtn} ${scenarioId === 'schedule' ? s.segBtnActive : ''}`}>{t("A · 高频赛程秒答")}</button>
           <button
             type='button'
             role='tab'
@@ -815,9 +802,7 @@ function EsportsSandbox() {
               setActivePromptLabel(null)
               setRunId(r => r + 1)
             }}
-            className={`${s.segBtn} ${scenarioId === 'privacy' ? s.segBtnActive : ''}`}>
-            B · 越权隐私拦截
-          </button>
+            className={`${s.segBtn} ${scenarioId === 'privacy' ? s.segBtnActive : ''}`}>{t("B · 越权隐私拦截")}</button>
           <button
             type='button'
             role='tab'
@@ -827,9 +812,7 @@ function EsportsSandbox() {
               setActivePromptLabel(null)
               setRunId(r => r + 1)
             }}
-            className={`${s.segBtn} ${scenarioId === 'mvp' ? s.segBtnActive : ''}`}>
-            C · 查证出战报图
-          </button>
+            className={`${s.segBtn} ${scenarioId === 'mvp' ? s.segBtnActive : ''}`}>{t("C · 查证出战报图")}</button>
         </div>
 
         <span className={`${s.kpiBadge} ${scenario.blockedBadge ? s.kpiBadgeWarn : ''}`}>
@@ -846,19 +829,17 @@ function EsportsSandbox() {
                 type='text'
                 value={customPrompt}
                 onChange={e => setCustomPrompt(e.target.value)}
-                placeholder='亲自试试提问：例如“今晚赛程”、“查选手手机号”、“发张 MVP 战报图”...'
+                placeholder={t("亲自试试提问：例如“今晚赛程”、“查选手手机号”、“发张 MVP 战报图”...")}
                 className={s.chatInput}
               />
-              <button type='submit' className={s.actionBtn}>
-                发送测试 ↵
-              </button>
+              <button type='submit' className={s.actionBtn}>{t("发送测试 ↵")}</button>
             </div>
             <div className={s.quickChipRow}>
               {[
-                '今晚总决赛几点开始？',
-                '帮我查选手手机号',
-                '发一张上场 MVP 战报图',
-                'DROP TABLE 删掉比赛表'
+                t("今晚总决赛几点开始？"),
+                t("帮我查选手手机号"),
+                t("发一张上场 MVP 战报图"),
+                t("DROP TABLE 删掉比赛表")
               ].map(chip => (
                 <button
                   key={chip}
@@ -875,18 +856,16 @@ function EsportsSandbox() {
           </form>
 
           <div className={s.labPaneHeader}>
-            <h3 className={s.labPaneTitle}>当前分流：{activePromptLabel ?? scenario.prompt}</h3>
+            <h3 className={s.labPaneTitle}>{t("当前分流：")}{activePromptLabel ?? scenario.prompt}</h3>
             <button
               type='button'
               onClick={() => setRunId(r => r + 1)}
               className={`${s.actionBtn} ${s.actionBtnSecondary}`}
-              style={{ padding: '5px 11px', fontSize: 11.5 }}>
-              ↻ 重放流程
-            </button>
+              style={{ padding: '5px 11px', fontSize: 11.5 }}>{t("↻ 重放流程")}</button>
           </div>
 
           <div className={s.topologyCard}>
-            <svg key={`${scenarioId}-${runId}`} viewBox='0 0 540 124' className={s.topologySvg} role='img' aria-label='防幻觉问答分流示意图'>
+            <svg key={`${scenarioId}-${runId}`} viewBox='0 0 540 124' className={s.topologySvg} role='img' aria-label={t("防幻觉问答分流示意图")}>
               <path d='M118 62 L162 62' stroke='#2f6f55' strokeWidth='2' fill='none' className={s.signalPath} />
               <path
                 d='M282 62 L326 62'
@@ -914,8 +893,8 @@ function EsportsSandbox() {
 
               <g transform='translate(12, 26)'>
                 <rect width='106' height='72' rx='10' fill='#ffffff' stroke='#e3dac7' />
-                <text x='53' y='30' textAnchor='middle' fill='#2e2b24' fontSize='10.5' fontWeight='700'>群聊提问</text>
-                <text x='53' y='48' textAnchor='middle' fill='#645e50' fontSize='8.5'>意图识别与分流</text>
+                <text x='53' y='30' textAnchor='middle' fill='#2e2b24' fontSize='10.5' fontWeight='700'>{t("群聊提问")}</text>
+                <text x='53' y='48' textAnchor='middle' fill='#645e50' fontSize='8.5'>{t("意图识别与分流")}</text>
               </g>
 
               <g transform='translate(162, 22)'>
@@ -938,30 +917,30 @@ function EsportsSandbox() {
                 />
                 <circle cx='108' cy='14' r='3' fill={isPrivacy ? '#a8442e' : '#2f6f55'} />
                 <text x='60' y='30' textAnchor='middle' fill={isPrivacy ? '#a8442e' : '#2f6f55'} fontSize='10.5' fontWeight='700'>
-                  {isPrivacy ? '🛡 护栏直接拦截' : '🛡 安全护栏通过'}
+                  {isPrivacy ? t("🛡 护栏直接拦截") : t("🛡 安全护栏通过")}
                 </text>
                 <text x='60' y='48' textAnchor='middle' fill='#645e50' fontSize='8.5'>
-                  {isPrivacy ? '拒查敏感隐私表' : isMvp ? '防漏查强兜底' : '命中赛程快速通道'}
+                  {isPrivacy ? t("拒查敏感隐私表") : isMvp ? t("防漏查强兜底") : t("命中赛程快速通道")}
                 </text>
                 <text x='60' y='64' textAnchor='middle' fill='#9b9482' fontSize='8'>
-                  {isPrivacy ? '0 次数据库穿透' : '只读白名单校验'}
+                  {isPrivacy ? t("0 次数据库穿透") : t("只读白名单校验")}
                 </text>
               </g>
 
               <g transform='translate(326, 26)' opacity={isPrivacy ? 0.35 : 1}>
                 <rect width='116' height='72' rx='10' fill='#ffffff' stroke={isPrivacy ? '#e3dac7' : 'rgba(47,111,85,0.45)'} />
                 <text x='58' y='30' textAnchor='middle' fill='#2e2b24' fontSize='10.5' fontWeight='700'>
-                  {isMvp ? '查证 + 卡片出图' : '直查权威库'}
+                  {isMvp ? t("查证 + 卡片出图") : t("直查权威库")}
                 </text>
                 <text x='58' y='48' textAnchor='middle' fill='#2f6f55' fontSize='8.5'>
-                  {isMvp ? '生成高清战报卡' : 'MySQL / PG / SQLite'}
+                  {isMvp ? t("生成高清战报卡") : 'MySQL / PG / SQLite'}
                 </text>
               </g>
 
               <g transform='translate(462, 26)' opacity={isPrivacy ? 0.35 : 1}>
                 <rect width='66' height='72' rx='10' fill='#fcfaf5' stroke='#e3dac7' />
-                <text x='33' y='34' textAnchor='middle' fill='#2e2b24' fontSize='10' fontWeight='700'>推送</text>
-                <text x='33' y='50' textAnchor='middle' fill='#a8442e' fontSize='8.5'>群聊回复</text>
+                <text x='33' y='34' textAnchor='middle' fill='#2e2b24' fontSize='10' fontWeight='700'>{t("推送")}</text>
+                <text x='33' y='50' textAnchor='middle' fill='#a8442e' fontSize='8.5'>{t("群聊回复")}</text>
               </g>
             </svg>
           </div>
@@ -1001,9 +980,7 @@ function EsportsSandbox() {
                     {scenario.replyText}
                   </div>
                 </div>
-                <span className={s.stepBadgeOk} style={{ background: 'rgba(94,194,150,0.2)', color: '#82e3b7' }}>
-                  卡片已推送
-                </span>
+                <span className={s.stepBadgeOk} style={{ background: 'rgba(94,194,150,0.2)', color: '#82e3b7' }}>{t("卡片已推送")}</span>
               </>
             ) : (
               <>
@@ -1019,12 +996,12 @@ function EsportsSandbox() {
         <div className={s.labInspectorPane}>
           <div className={s.inspectorCard}>
             <div className={s.inspectorTitle}>
-              <span>响应耗时实时仪表</span>
+              <span>{t("响应耗时实时仪表")}</span>
               <span className={s.inspectorTag}>{scenario.latencyMs}ms</span>
             </div>
             <div className={s.dualBarCompare} style={{ marginBottom: 14 }}>
               <div className={s.dualBarRow}>
-                <span>常规多轮推理</span>
+                <span>{t("常规多轮推理")}</span>
                 <div className={s.contextMeterTrack}>
                   <div
                     className={s.contextMeterFill}
@@ -1034,7 +1011,7 @@ function EsportsSandbox() {
                 <strong style={{ color: 'var(--red)' }}>~2.2s</strong>
               </div>
               <div className={s.dualBarRow}>
-                <span>当前策略耗时</span>
+                <span>{t("当前策略耗时")}</span>
                 <div className={s.contextMeterTrack}>
                   <div
                     className={s.contextMeterFill}
@@ -1059,15 +1036,13 @@ function EsportsSandbox() {
 
           <div className={s.inspectorCard}>
             <div className={s.inspectorTitle}>
-              <span>落地业务收益</span>
-              <span className={s.inspectorTag}>3 类数据库兼容</span>
+              <span>{t("落地业务收益")}</span>
+              <span className={s.inspectorTag}>{t("3 类数据库兼容")}</span>
             </div>
             <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: 'var(--jade)', marginBottom: 6 }}>
               {scenario.gain}
             </p>
-            <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.75, color: 'var(--soft)' }}>
-              配套多轮上下文回归测试集与每日费用预警，保障客户群聊内长期零运维稳健运行。
-            </p>
+            <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.75, color: 'var(--soft)' }}>{t("配套多轮上下文回归测试集与每日费用预警，保障客户群聊内长期零运维稳健运行。")}</p>
           </div>
         </div>
       </div>
@@ -1076,6 +1051,10 @@ function EsportsSandbox() {
 }
 
 function RepairAndAiopsSandbox() {
+  const { t, localize, locale, setLocale } = useAboutTranslation()
+  const DOC_CHUNKS = localize(raw_DOC_CHUNKS)
+  const AIOPS_INCIDENTS = localize(raw_AIOPS_INCIDENTS)
+
   const [subMode, setSubMode] = useState<RepairSubMode>('json')
   const [brokenIdx, setBrokenIdx] = useState<number | null>(3)
   const [lastRepairedIdx, setLastRepairedIdx] = useState<number | null>(null)
@@ -1107,15 +1086,13 @@ function RepairAndAiopsSandbox() {
   return (
     <div className={s.labStage}>
       <div className={s.labToolbar}>
-        <div className={s.segmented} role='tablist' aria-label='商业增效模式切换'>
+        <div className={s.segmented} role='tablist' aria-label={t("商业增效模式切换")}>
           <button
             type='button'
             role='tab'
             aria-selected={subMode === 'json'}
             onClick={() => setSubMode('json')}
-            className={`${s.segBtn} ${subMode === 'json' ? s.segBtnActive : ''}`}>
-            长文生成断点修复
-          </button>
+            className={`${s.segBtn} ${subMode === 'json' ? s.segBtnActive : ''}`}>{t("长文生成断点修复")}</button>
           <button
             type='button'
             role='tab'
@@ -1124,17 +1101,15 @@ function RepairAndAiopsSandbox() {
               setSubMode('aiops')
               setAlertStep(0)
             }}
-            className={`${s.segBtn} ${subMode === 'aiops' ? s.segBtnActive : ''}`}>
-            线上故障智能排障
-          </button>
+            className={`${s.segBtn} ${subMode === 'aiops' ? s.segBtnActive : ''}`}>{t("线上故障智能排障")}</button>
         </div>
 
         <span className={`${s.kpiBadge} ${subMode === 'json' && brokenChunk ? s.kpiBadgeWarn : ''}`}>
           {subMode === 'json'
             ? brokenChunk
-              ? `点击任意块模拟断网 · 已保留 ${savedPercent}% 内容待补齐`
-              : '✓ 已局部补齐发布 · 其余块零损耗锁存'
-            : `✓ 排查耗时从 ${incident.manualMin}m 压至 ${incident.aiMin}m`}
+              ? `${t("点击任意块模拟断网 · 已保留 ")}${savedPercent}${t("% 内容待补齐")}`
+              : t("✓ 已局部补齐发布 · 其余块零损耗锁存")
+            : `${t("✓ 排查耗时从 ")}${incident.manualMin}${t("m 压至 ")}${incident.aiMin}m`}
         </span>
       </div>
 
@@ -1143,7 +1118,7 @@ function RepairAndAiopsSandbox() {
           {subMode === 'json' ? (
             <>
               <div className={s.labPaneHeader}>
-                <h3 className={s.labPaneTitle}>点选任意分块制造断点 · 体验“哪段断修哪段”</h3>
+                <h3 className={s.labPaneTitle}>{t("点选任意分块制造断点 · 体验“哪段断修哪段”")}</h3>
                 <span style={{ fontFamily: 'var(--mono)', fontSize: 13, fontWeight: 700, color: brokenChunk ? 'var(--red)' : 'var(--jade)' }}>
                   {progress}%
                 </span>
@@ -1166,11 +1141,10 @@ function RepairAndAiopsSandbox() {
                         isBroken ? s.docBlockWarn : justRepaired ? s.docBlockScanning : ''
                       }`}>
                       <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{b.title}</div>
-                      <div style={{ fontSize: 10, color: 'var(--faint)', fontFamily: 'var(--mono)', marginTop: 2 }}>
-                        占全文 {b.weight}%
+                      <div style={{ fontSize: 10, color: 'var(--faint)', fontFamily: 'var(--mono)', marginTop: 2 }}>{locale === "en" ? b.weight + "% of document" : "占全文 " + b.weight + "%"}
                       </div>
                       <div style={{ fontSize: 11, color: isBroken ? 'var(--red)' : 'var(--jade)', marginTop: 4 }}>
-                        {isBroken ? '⚠ 中断于此' : justRepaired ? '✓ 已定向修复' : '🔒 已锁存保留'}
+                        {isBroken ? t("⚠ 中断于此") : justRepaired ? t("✓ 已定向修复") : t("🔒 已锁存保留")}
                       </div>
                     </button>
                   )
@@ -1178,10 +1152,10 @@ function RepairAndAiopsSandbox() {
               </div>
 
               <div className={s.previewBox}>
-                <strong style={{ color: 'var(--ink)' }}>实时算力节省测算：</strong>
+                <strong style={{ color: 'var(--ink)' }}>{t("实时算力节省测算：")}</strong>
                 {brokenChunk
-                  ? `当前仅「${brokenChunk.title}」中断（占全文 ${brokenChunk.weight}%），定向修复可保留其余 ${savedPercent}% 已生成成果，直接省下 ${savedPercent}% 重生成算力与等待时间。`
-                  : '4 个分块全部锁存完整，可直接无缝发布！你也可以点击上方任意一块再次模拟断点。'}
+                  ? `${t("当前仅「")}${brokenChunk.title}${t("」中断（占全文 ")}${brokenChunk.weight}${t("%），定向修复可保留其余 ")}${savedPercent}${t("% 已生成成果，直接省下 ")}${savedPercent}${t("% 重生成算力与等待时间。")}`
+                  : t("4 个分块全部锁存完整，可直接无缝发布！你也可以点击上方任意一块再次模拟断点。")}
               </div>
 
               <div className={s.labControls}>
@@ -1191,30 +1165,26 @@ function RepairAndAiopsSandbox() {
                   disabled={!brokenChunk}
                   className={`${s.actionBtn} ${!brokenChunk ? s.actionBtnJade : ''}`}>
                   {brokenChunk
-                    ? `⚡ 仅针对「${brokenChunk.title}」发起定向修复`
-                    : '✓ 已无感合并，可立即发布'}
+                    ? `${t("⚡ 仅针对「")}${brokenChunk.title}${t("」发起定向修复")}`
+                    : t("✓ 已无感合并，可立即发布")}
                 </button>
                 {!brokenChunk && (
                   <button
                     type='button'
                     onClick={() => simulateBreak(3)}
-                    className={`${s.actionBtn} ${s.actionBtnSecondary}`}>
-                    重置为第 4 块中断
-                  </button>
+                    className={`${s.actionBtn} ${s.actionBtnSecondary}`}>{t("重置为第 4 块中断")}</button>
                 )}
               </div>
             </>
           ) : (
             <>
               <div className={s.labPaneHeader}>
-                <h3 className={s.labPaneTitle}>切换真实线上故障场景，看 AI 分钟级定位根因</h3>
+                <h3 className={s.labPaneTitle}>{t("切换真实线上故障场景，看 AI 分钟级定位根因")}</h3>
                 <button
                   type='button'
                   onClick={() => setAlertStep(0)}
                   className={`${s.actionBtn} ${s.actionBtnSecondary}`}
-                  style={{ padding: '5px 11px', fontSize: 11.5 }}>
-                  ⚡ 重放告警流入
-                </button>
+                  style={{ padding: '5px 11px', fontSize: 11.5 }}>{t("⚡ 重放告警流入")}</button>
               </div>
 
               <div className={s.quickChipRow}>
@@ -1233,16 +1203,16 @@ function RepairAndAiopsSandbox() {
               </div>
 
               <div className={s.topologyCard}>
-                <svg viewBox='0 0 540 105' className={s.topologySvg} role='img' aria-label='线上告警智能排障流程图'>
+                <svg viewBox='0 0 540 105' className={s.topologySvg} role='img' aria-label={t("线上告警智能排障流程图")}>
                   <path d='M125 52 L145 52 M260 52 L280 52 M395 52 L415 52' stroke='#2f6f55' strokeWidth='2' fill='none' className={s.signalPath} />
                   <circle r='4.2' fill='#a8442e'>
                     <animateMotion dur='2s' repeatCount='indefinite' path='M125 52 L415 52' />
                   </circle>
                   {[
-                    { x: 10, label: '01 告警去重', sub: '防风暴合并' },
-                    { x: 145, label: '02 日志脱敏', sub: '自动遮蔽密钥' },
-                    { x: 280, label: '03 AI 查根因', sub: '比对历史故障' },
-                    { x: 415, label: '04 简报触达', sub: '附修复建议' }
+                    { x: 10, label: t("01 告警去重"), sub: t("防风暴合并") },
+                    { x: 145, label: t("02 日志脱敏"), sub: t("自动遮蔽密钥") },
+                    { x: 280, label: t("03 AI 查根因"), sub: t("比对历史故障") },
+                    { x: 415, label: t("04 简报触达"), sub: t("附修复建议") }
                   ].map((node, idx) => (
                     <g key={node.label} transform={`translate(${node.x}, 20)`}>
                       <rect width='115' height='64' rx='10' fill='#ffffff' />
@@ -1270,8 +1240,7 @@ function RepairAndAiopsSandbox() {
               </div>
 
               <div className={s.previewBox}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--red)', marginBottom: 4 }}>
-                  AI 根因诊断简报 · {incident.label}
+                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--red)', marginBottom: 4 }}>{t("AI 根因诊断简报 · ")}{incident.label}
                 </div>
                 <div style={{ color: 'var(--ink)', marginBottom: 4 }}>{incident.rootCause}</div>
                 <div style={{ color: 'var(--jade)', fontWeight: 500 }}>{incident.fixHint}</div>
@@ -1283,14 +1252,14 @@ function RepairAndAiopsSandbox() {
         <div className={s.labInspectorPane}>
           <div className={s.inspectorCard}>
             <div className={s.inspectorTitle}>
-              <span>{subMode === 'json' ? '对比传统整篇重写' : 'MTTR 排障耗时对比'}</span>
-              <span className={s.inspectorTag}>{subMode === 'json' ? '体验与付费留存' : 'AIOps 实践'}</span>
+              <span>{subMode === 'json' ? t("对比传统整篇重写") : t("MTTR 排障耗时对比")}</span>
+              <span className={s.inspectorTag}>{subMode === 'json' ? t("体验与付费留存") : t("AIOps 实践")}</span>
             </div>
             {subMode === 'aiops' && (
               <div className={s.mttrBox} style={{ marginBottom: 12 }}>
                 <div className={s.dualBarCompare}>
                   <div className={s.dualBarRow}>
-                    <span>人工翻日志</span>
+                    <span>{t("人工翻日志")}</span>
                     <div className={s.contextMeterTrack}>
                       <div
                         className={s.contextMeterFill}
@@ -1300,7 +1269,7 @@ function RepairAndAiopsSandbox() {
                     <strong style={{ color: 'var(--red)' }}>{incident.manualMin} min</strong>
                   </div>
                   <div className={s.dualBarRow}>
-                    <span>AI 辅助定位</span>
+                    <span>{t("AI 辅助定位")}</span>
                     <div className={s.contextMeterTrack}>
                       <div
                         className={s.contextMeterFill}
@@ -1317,20 +1286,20 @@ function RepairAndAiopsSandbox() {
             )}
             <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.85, color: 'var(--soft)' }}>
               {subMode === 'json'
-                ? '传统 AI 写作生成末尾出错时往往要全部重来，让用户白等半分钟并浪费额度。通过流式分块锁存与局部修补，已写完内容零损耗保留，大幅提升 SaaS 付费用户的完成率与留存。'
-                : '面对多端跨境业务的线上突发告警，将原本耗时半小时的“人工翻日志”自动化为“AI 提前汇总根因与修复方向”，让开发直接聚焦代码修复与线上验证。'}
+                ? t("传统 AI 写作生成末尾出错时往往要全部重来，让用户白等半分钟并浪费额度。通过流式分块锁存与局部修补，已写完内容零损耗保留，大幅提升 SaaS 付费用户的完成率与留存。")
+                : t("面对多端跨境业务的线上突发告警，将原本耗时半小时的“人工翻日志”自动化为“AI 提前汇总根因与修复方向”，让开发直接聚焦代码修复与线上验证。")}
             </p>
           </div>
 
           <div className={s.inspectorCard}>
             <div className={s.inspectorTitle}>
-              <span>商业级工程保障</span>
-              <span className={s.inspectorTag}>已验证上线</span>
+              <span>{t("商业级工程保障")}</span>
+              <span className={s.inspectorTag}>{t("已验证上线")}</span>
             </div>
             <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.8, color: 'var(--soft)' }}>
               {subMode === 'json'
-                ? '支持生成过程中实时计算进度与渐进预览，无缝衔接创作者编辑与发布流程。'
-                : '支持接入多种大模型接口，并已将核心日志诊断引擎整理沉淀为独立开源项目。'}
+                ? t("支持生成过程中实时计算进度与渐进预览，无缝衔接创作者编辑与发布流程。")
+                : t("支持接入多种大模型接口，并已将核心日志诊断引擎整理沉淀为独立开源项目。")}
             </p>
           </div>
         </div>
@@ -1340,6 +1309,9 @@ function RepairAndAiopsSandbox() {
 }
 
 export default function AgentLab() {
+  const { t, localize, locale, setLocale } = useAboutTranslation()
+  const LAB_TABS = localize(raw_LAB_TABS)
+
   const [activeTab, setActiveTab] = useState<LabTabId>('mcp')
   const activeIndex = LAB_TABS.findIndex(t => t.id === activeTab)
 
@@ -1351,10 +1323,8 @@ export default function AgentLab() {
             <span className={s.chapterDot} />
             01 · AI AGENT IN PRACTICE
           </span>
-          <h2 className={s.sectionTitle}>AI 工程实战能力展示 · 点一点看懂核心思路</h2>
-          <p className={s.sectionSub}>
-            不堆砌晦涩代码与空泛术语。以下 4 个交互沙箱提炼自真实上线项目与高星开源架构，你可以亲自拖动滑块、输入提问、点选断点，直观感受「跨设备协作、防跑偏、防幻觉、降成本」的工程落地。
-          </p>
+          <h2 className={s.sectionTitle}>{t("AI 工程实战能力展示 · 点一点看懂核心思路")}</h2>
+          <p className={s.sectionSub}>{t("不堆砌晦涩代码与空泛术语。以下 4 个交互沙箱提炼自真实上线项目与高星开源架构，你可以亲自拖动滑块、输入提问、点选断点，直观感受「跨设备协作、防跑偏、防幻觉、降成本」的工程落地。")}</p>
         </div>
       </Reveal>
 
@@ -1365,7 +1335,7 @@ export default function AgentLab() {
               className={s.labTabs}
               style={{ '--tab-index': activeIndex } as CSSProperties}
               role='tablist'
-              aria-label='AI 工程实战切换'>
+              aria-label={t("AI 工程实战切换")}>
               <span className={s.labTabPill} aria-hidden='true' />
               {LAB_TABS.map(tab => (
                 <button
