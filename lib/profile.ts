@@ -16,13 +16,13 @@ export const candidateProfile: CandidateProfile = {
   handle: 'AI AGENT',
   roleTitle: 'AI 应用开发工程师 / Agent 工程师',
   targetRoles: ['AI 应用工程师', 'Agent 工程师', 'AI 全栈开发'],
-  availability: '求职交流中 · Open to Work',
+  availability: '求职交流中 · 杭州 / 远程',
   email: 'lengsukq@foxmail.com',
   githubUrl: 'https://github.com/lengsukq',
   blogUrl: 'https://blog.lengsu.top',
   headline: '让大模型能力不止于“能聊”，而是可验证、可控成本、可商业交付的真实产品。',
   summary:
-    '专注 AI 应用工程与全栈产品交付。曾主导多项 AI 商业系统从需求沟通到上线运维，也是 11.5K+ Stars 开源 AI 机器人项目的核心第二贡献者。擅长把 AI 推理融入真实业务流程——从智能问答护栏、自动化测试、断点续传生成，到多端桌面与云端架构落地。'
+    '5 年软件研发经验，专注 AI 应用工程、Agent 与全栈产品交付。曾负责多项 AI 商业系统从需求沟通到上线运维，也是开源 AI 机器人 WeChat Bot 的核心第二贡献者。擅长 Function Calling、结构化生成与定向修复、权限护栏、自动化验证及多端云端交付。'
 }
 
 export interface CoreMetric {
@@ -33,8 +33,8 @@ export interface CoreMetric {
 }
 
 export const heroMetrics: CoreMetric[] = [
-  { value: 11.5, suffix: 'K+', label: '参与开源项目 Stars', detail: 'WeChat Bot 第二贡献者（11,588 Stars）' },
-  { value: 208, suffix: '', label: '原创代表作单库 Stars', detail: 'OpalDesk · 免 Root Android 多屏工作站' },
+  { value: 0, suffix: '', label: '参与开源项目 Stars', detail: 'WeChat Bot 第二贡献者' },
+  { value: 0, suffix: '', label: '原创代表作单库 Stars', detail: 'OpalDesk · 免 Root Android 多屏工作站' },
   { value: 84, suffix: '%', label: '核心接口耗时降幅', detail: '平均响应从 500ms 降至 80ms' },
   { value: 80, suffix: '%', label: '大规模渲染内存降幅', detail: '4万+设备海量拓扑渲染 1500MB → 300MB' }
 ]
@@ -179,7 +179,7 @@ export const skillDomains: SkillDomain[] = [
     title: '桌面与移动端深度体验',
     english: 'NATIVE APPS',
     score: 90,
-    summary: '打造过 200+ Stars 的跨屏工作站与 10 MB 极速 macOS 工具，对交互质感有极高追求。',
+    summary: '打造原创跨屏工作站与轻量 macOS 工具，重视原生交互质感和跨端一致性。',
     items: [
       'macOS 原生桌面软件与效率插件生态',
       'Android 多窗口显示与跨设备投屏',

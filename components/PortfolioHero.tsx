@@ -1,7 +1,8 @@
 import BLOG from '@/blog.config'
 import Link from 'next/link'
 import Reveal from '@/components/Reveal'
-import { projects, snapshotDate, type PortfolioProject } from '@/lib/portfolio'
+import { projectsWithStats, type PortfolioProject } from '@/lib/portfolio'
+import { statsDate, type GithubStats } from '@/lib/github-stats'
 import s from '@/styles/portfolio.module.css'
 
 const github = BLOG.GITHUB || 'https://github.com/lengsukq'
@@ -30,7 +31,7 @@ function RepoLink({ p }: { p: PortfolioProject }) {
   )
 }
 
-function OpalFeature({ project }: { project: PortfolioProject }) {
+function OpalFeature({ project, date }: { project: PortfolioProject; date: string }) {
   return (
     <article className={s.feature}>
       <div className={s.featureVisual}>
@@ -47,7 +48,7 @@ function OpalFeature({ project }: { project: PortfolioProject }) {
       <div className={s.featureCopy}>
         <div className={s.meta}>
           <span>精选作品 / 01</span>
-          <span title={`GitHub Stars · ${snapshotDate}`}>☆ {project.stars}</span>
+          <span title={`GitHub Stars · ${date}`}>☆ {project.stars}</span>
         </div>
         <h3>{project.displayName}</h3>
         <p className={s.tagline}>方寸之间，亦有广阔天地。</p>
@@ -119,7 +120,8 @@ function Product({ p, index }: { p: PortfolioProject; index: number }) {
   )
 }
 
-export function PortfolioHero() {
+export function PortfolioHero({ stats }: { stats: GithubStats }) {
+  const projects = projectsWithStats(stats)
   const opal = projects.find(p => p.repo === 'OpalDesk') || projects[0]
   const featuredCards = ['Lucent', 'LightIsle', 'coding-tools-mcp']
     .map(repo => projects.find(p => p.repo === repo))
@@ -152,7 +154,7 @@ export function PortfolioHero() {
               <p className={s.eyebrow}>AI 应用开发 / Agent 工程 / 全栈开源实践</p>
               <h3>以所学，造所用。</h3>
               <p>
-                我是 lengsukq，专注 AI 应用与 Agent 工程实践的全栈开发者，也是 11.5K+ Stars 开源项目 WeChat Bot 的核心第二贡献者。
+                我是 lengsukq，专注 AI 应用与 Agent 工程实践的全栈开发者，也是 开源项目 WeChat Bot 的核心第二贡献者。
               </p>
               <p>
                 从跨设备 AI 开发网关、人工把关的自动化测试工作流，到 macOS / Android 原生效率工具与云端商业化 SaaS，我在持续打磨能真实落地的产品。
@@ -178,7 +180,7 @@ export function PortfolioHero() {
       <section id='projects' className={s.section}>
         <Heading chapter='贰 · WORKS' title='所作' subtitle='一件作品，便是一段探索的足迹。' />
         <Reveal variant='up'>
-          <OpalFeature project={opal} />
+          <OpalFeature project={opal} date={statsDate(stats)} />
         </Reveal>
         <div className={s.grid}>
           {featuredCards.map((p, i) => (
@@ -211,7 +213,7 @@ export function PortfolioHero() {
             </Reveal>
           ))}
         </div>
-        <p className={s.snapshot}>GitHub Stars 数据快照 · {snapshotDate} · 含核心贡献与二次开发仓库</p>
+        <p className={s.snapshot}>GitHub Stars 数据快照 · {statsDate(stats)} · 含核心贡献与二次开发仓库</p>
       </section>
       <div className={s.division} aria-hidden='true'>
         <span />

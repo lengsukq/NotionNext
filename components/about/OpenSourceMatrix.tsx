@@ -3,12 +3,12 @@ import { useRef, useState, type PointerEvent } from 'react'
 import Reveal from '@/components/Reveal'
 import {
   ecosystemExtras as raw_ecosystemExtras,
-  githubTelemetry,
-  projects as raw_projects,
+  projectsWithStats,
   type PortfolioProject,
   type ProjectCategory
 } from '@/lib/portfolio'
 import s from '@/styles/about.module.css'
+import { compactStars, statsDate, type GithubStats } from '@/lib/github-stats'
 
 type FilterKey = 'all' | ProjectCategory
 type ViewMode = 'cards' | 'matrix'
@@ -351,7 +351,7 @@ function TiltProjectCard({ project }: { project: PortfolioProject }) {
           <span>{project.stack}</span>
           <span className={s.starCount}>
             {project.stars >= 1000
-              ? `★ ${Math.floor(project.stars / 100) / 10}K+`
+              ? `★ ${compactStars(project.stars)}`
               : project.stars > 0
                 ? `★ ${project.stars}`
                 : 'Open Source'}
@@ -382,11 +382,11 @@ function TiltProjectCard({ project }: { project: PortfolioProject }) {
   )
 }
 
-export default function OpenSourceMatrix() {
+export default function OpenSourceMatrix({ stats }: { stats: GithubStats }) {
   const { t, localize, locale, setLocale } = useAboutTranslation()
   const FILTER_OPTIONS = localize(raw_FILTER_OPTIONS)
   const CATEGORY_COLORS = localize(raw_CATEGORY_COLORS)
-  const projects = localize(raw_projects)
+  const projects = localize(projectsWithStats(stats))
   const ecosystemExtras = localize(raw_ecosystemExtras)
 
   const [filter, setFilter] = useState<FilterKey>('all')
@@ -401,7 +401,7 @@ export default function OpenSourceMatrix() {
     fullstack: projects.filter(p => p.category === 'fullstack').length
   }
 
-  const maxLog = Math.log10(12000)
+  const maxLog = Math.log10(Math.max(...projects.map(project => project.stars)) + 10)
 
   return (
     <section id='opensource' className={s.section}>
@@ -412,15 +412,15 @@ export default function OpenSourceMatrix() {
             03 · OPEN-SOURCE HIGHLIGHTS
           </span>
           <h2 className={s.sectionTitle}>{t("GitHub 重点开源项目 · 长期打磨的硬核作品")}</h2>
-          <p className={s.sectionSub}>{t("精选持续深度维护与社区高星项目：涵盖 11.5K+ Stars 的多平台 AI 机器人（第二贡献者）、208 Stars 原创桌面工作站，以及多个从零打磨的 AI Agent 基础设施与原生效率工具。")}</p>
+          <p className={s.sectionSub}>{t("精选持续维护的开源代表作：多平台 AI 机器人（第二贡献者）、原创跨端桌面工作站、AI Agent 基础设施与原生效率工具。")}</p>
         </div>
       </Reveal>
 
       {/* 可点击开源领域分布堆叠条 */}
       <div className={s.distBarWrap}>
         <div className={s.distBarTop}>
-          <span>{t("开源作品领域分布（点击色块可快速筛选） · 共 ")}{githubTelemetry.totalRepos}{t(" 个仓库 / ")}{githubTelemetry.originalRepos}{t(" 个原创")}</span>
-          <span className={s.repoSnapshot}>Snapshot · {githubTelemetry.snapshotDate}</span>
+          <span>{t("开源作品领域分布（点击色块可快速筛选） · 共 ")}{stats.totalRepos}{t(" 个仓库 / ")}{stats.originalRepos}{t(" 个原创")}</span>
+          <span className={s.repoSnapshot}>GitHub · {statsDate(stats)}</span>
         </div>
         <div className={s.distBarTrack}>
           {(['agent', 'systems', 'fullstack'] as ProjectCategory[]).map(cat => (
@@ -531,7 +531,7 @@ export default function OpenSourceMatrix() {
                 <div style={{ textAlign: 'right', fontFamily: 'var(--mono)', fontSize: 11.5 }}>
                   <span style={{ color: 'var(--red)', fontWeight: 700 }}>
                     {project.stars >= 1000
-                      ? `★ ${(project.stars / 1000).toFixed(1)}K+`
+                      ? `★ ${compactStars(project.stars)}`
                       : project.stars > 0
                         ? `★ ${project.stars}`
                         : project.badge ?? 'Active'}
@@ -548,7 +548,7 @@ export default function OpenSourceMatrix() {
           <div className={s.extrasHead}>
             <h3>{t("其他持续维护的代表项目")}</h3>
             <a
-              href={`${githubTelemetry.profileUrl}?tab=repositories`}
+              href={`https://github.com/lengsukq?tab=repositories`}
               target='_blank'
               rel='noreferrer'
               className={s.projectLink}>{t("访问我的 GitHub 全部仓库 ")}<span>⟶</span>

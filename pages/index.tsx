@@ -8,7 +8,8 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { PortfolioHero } from '@/components/PortfolioHero'
-import { githubTelemetry, projects } from '@/lib/portfolio'
+import { projects } from '@/lib/portfolio'
+import { useGithubStats } from '@/lib/use-github-stats'
 
 interface Props {
   posts: Post[]
@@ -18,6 +19,7 @@ interface Props {
  * 首页 · 视差 Hero + 站点统计 + 精选文章 + 诗意装饰
  */
 export default function Home({ posts }: Props) {
+  const stats = useGithubStats()
   const [coverLoaded, setCoverLoaded] = useState(false)
   const [scrollY, setScrollY] = useState(0)
   const [mouse, setMouse] = useState({ x: 0, y: 0 })
@@ -184,7 +186,7 @@ export default function Home({ posts }: Props) {
             <span className='h-4 w-px bg-paper/25' />
             <StatNumber value={projects.length} label='件作品' />
             <span className='h-4 w-px bg-paper/25' />
-            <StatNumber value={githubTelemetry.totalStars} label='Stars' />
+            <StatNumber key={stats.totalStars} value={stats.totalStars} label='Stars' />
           </div>
         </div>
 
@@ -214,7 +216,7 @@ export default function Home({ posts }: Props) {
         </div>
       </section>
 
-      <PortfolioHero />
+      <PortfolioHero stats={stats} />
 
       {/* ============ 精选文章 ============ */}
       <section className='mx-auto max-w-5xl px-6 py-24'>
@@ -289,9 +291,10 @@ export default function Home({ posts }: Props) {
  * 数字滚动动画统计
  */
 function StatNumber({ value, label }: { value: number; label: string }) {
-  const [display, setDisplay] = useState(0)
+  const [display, setDisplay] = useState(value)
   const ref = useRef<HTMLSpanElement>(null)
   const animated = useRef(false)
+  const countRaf = useRef(0)
 
   useEffect(() => {
     const el = ref.current
@@ -306,16 +309,16 @@ function StatNumber({ value, label }: { value: number; label: string }) {
             const p = Math.min((now - start) / duration, 1)
             const eased = 1 - Math.pow(1 - p, 3)
             setDisplay(Math.round(eased * value))
-            if (p < 1) requestAnimationFrame(tick)
+            if (p < 1) countRaf.current = requestAnimationFrame(tick)
           }
-          requestAnimationFrame(tick)
+          countRaf.current = requestAnimationFrame(tick)
           io.disconnect()
         }
       },
       { threshold: 0.5 }
     )
     io.observe(el)
-    return () => io.disconnect()
+    return () => { io.disconnect(); cancelAnimationFrame(countRaf.current) }
   }, [value])
 
   return (

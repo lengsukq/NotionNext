@@ -1,0 +1,50 @@
+{
+  "snapshotDate": "2026-12-15T08:57:20+00:00",
+  "totalRepos": 75,
+  "originalRepos": 38,
+  "totalStars": 685,
+  "originalStars": 578,
+  "totalForks": 85,
+  "repos": {
+    "lengsukq/coding-tools-mcp": {
+      "stars": 90,
+      "forks": 15
+    },
+    "lengsukq/cpe-monitor": {
+      "stars": 4,
+      "forks": 1
+    },
+    "lengsukq/lexiloop": {
+      "stars": 0,
+      "forks": 1
+    },
+    "lengsukq/lightisle": {
+      "stars": 1,
+      "forks": 0
+    },
+    "lengsukq/lucent": {
+      "stars": 6,
+      "forks": 0
+    },
+    "lengsukq/opaldesk": {
+      "stars": 418,
+      "forks": 24
+    },
+    "lengsukq/paraphrasingtoolclient": {
+      "stars": 80,
+      "forks": 9
+    },
+    "lengsukq/qa-agent": {
+      "stars": 0,
+      "forks": 0
+    },
+    "lengsukq/romance-hub": {
+      "stars": 38,
+      "forks": 19
+    },
+    "wangrongding/wechat-bot": {
+      "stars": 11595,
+      "forks": 1306
+    }
+  }
+}

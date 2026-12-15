@@ -1,3 +1,4 @@
+import { repoStats, type GithubStats } from '@/lib/github-stats'
 import { useAboutTranslation } from '@/lib/about-i18n'
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import Reveal from '@/components/Reveal'
@@ -173,7 +174,7 @@ function classifyChatPrompt(input: string): EsportsQueryId {
   return 'schedule'
 }
 
-function McpSandbox() {
+function McpSandbox({ stats }: { stats: GithubStats }) {
   const { t, localize, locale, setLocale } = useAboutTranslation()
   const MCP_NODE_INFO = localize(raw_MCP_NODE_INFO)
 
@@ -463,7 +464,7 @@ function McpSandbox() {
           <div className={s.inspectorCard}>
             <div className={s.inspectorTitle}>
               <span>{t("真实开源成绩")}</span>
-              <span className={s.inspectorTag}>191 Commits · 38★</span>
+              <span className={s.inspectorTag}>{repoStats(stats, 'coding-tools-mcp').stars}★ · MCP</span>
             </div>
             <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.8, color: 'var(--soft)' }}>{t("已支持 macOS / Windows / Linux 无头服务器一键部署，并与主流桌面端及网页端 AI 打通授权校验与高风险操作人工确认。")}</p>
           </div>
@@ -733,7 +734,7 @@ function QaSandbox() {
           <div className={s.inspectorCard}>
             <div className={s.inspectorTitle}>
               <span>{t("可交付产出物")}</span>
-              <span className={s.inspectorTag}>71 Commits · v4.0.1</span>
+              <span className={s.inspectorTag}>QA-Agent · Playwright</span>
             </div>
             <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.8, color: 'var(--soft)' }}>{t("每次执行自动保留完整截图与操作证据链，支持发布前一键生成“可上线 / 阻断原因”质量验收报告。")}</p>
           </div>
@@ -1308,7 +1309,7 @@ function RepairAndAiopsSandbox() {
   )
 }
 
-export default function AgentLab() {
+export default function AgentLab({ stats }: { stats: GithubStats }) {
   const { t, localize, locale, setLocale } = useAboutTranslation()
   const LAB_TABS = localize(raw_LAB_TABS)
 
@@ -1353,7 +1354,7 @@ export default function AgentLab() {
           </div>
 
           <div key={activeTab}>
-            {activeTab === 'mcp' && <McpSandbox />}
+            {activeTab === 'mcp' && <McpSandbox stats={stats} />}
             {activeTab === 'qa' && <QaSandbox />}
             {activeTab === 'esports' && <EsportsSandbox />}
             {activeTab === 'repair' && <RepairAndAiopsSandbox />}

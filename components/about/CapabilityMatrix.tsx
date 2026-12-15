@@ -57,7 +57,7 @@ const raw_RADAR_AXES: RadarAxis[] = [
     label: '原生桌面与跨端',
     score: 90,
     domainId: 'native',
-    highlight: 'OpalDesk 208★ · Lucent 10MB',
+    highlight: 'OpalDesk · Lucent',
     proof: '覆盖 SwiftUI / macOS 原生、Android 多屏工作站与 Flutter 全平台，兼顾低内存与流畅质感。'
   },
   {
@@ -420,7 +420,7 @@ export default function CapabilityMatrix({
               rel='noreferrer'
               className={s.contactRow}>
               <span>⌘ github.com/lengsukq</span>
-              <small>{t("代表作 &amp; 11.5K+ 贡献 ↗")}</small>
+              <small>{t("开源代表作与核心贡献 ↗")}</small>
             </a>
             <Link href='/posts' className={s.contactRow}>
               <span>{t("❧ 浏览全部技术手记")}</span>

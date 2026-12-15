@@ -9,14 +9,15 @@ import CommercialCases from '@/components/about/CommercialCases'
 import OpenSourceMatrix from '@/components/about/OpenSourceMatrix'
 import Footer from '@/components/Footer'
 import Reveal from '@/components/Reveal'
-import { githubTelemetry } from '@/lib/portfolio'
+import { compactStars, repoStats } from '@/lib/github-stats'
+import { useGithubStats } from '@/lib/use-github-stats'
 import { candidateProfile as raw_candidateProfile, heroMetrics as raw_heroMetrics, type CoreMetric } from '@/lib/profile'
 import s from '@/styles/about.module.css'
 
 const raw_HIGHLIGHTS_FEED = [
   {
     tag: '开源贡献',
-    text: '11.5K+ Stars 多平台 AI 机器人 WeChat Bot 核心第二贡献者',
+    text: '多平台 AI 机器人 WeChat Bot 核心第二贡献者',
     href: '#opensource',
     cta: '看开源 ↓'
   },
@@ -153,10 +154,11 @@ function MetricMiniChart({ index, visible }: { index: number; visible: boolean }
 }
 
 function AnimatedMetric({ metric, index }: { metric: CoreMetric; index: number }) {
-  const [display, setDisplay] = useState(0)
+  const [display, setDisplay] = useState(metric.value)
   const [visible, setVisible] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const animatedRef = useRef(false)
+  const countRaf = useRef(0)
   const rafRef = useRef(0)
   const isDecimal = !Number.isInteger(metric.value)
 
@@ -175,15 +177,15 @@ function AnimatedMetric({ metric, index }: { metric: CoreMetric; index: number }
           const eased = 1 - Math.pow(1 - progress, 3)
           const next = eased * metric.value
           setDisplay(isDecimal ? Number(next.toFixed(1)) : Math.round(next))
-          if (progress < 1) requestAnimationFrame(tick)
+          if (progress < 1) countRaf.current = requestAnimationFrame(tick)
         }
-        requestAnimationFrame(tick)
+        countRaf.current = requestAnimationFrame(tick)
         io.disconnect()
       },
       { threshold: 0.3 }
     )
     io.observe(el)
-    return () => io.disconnect()
+    return () => { io.disconnect(); cancelAnimationFrame(countRaf.current) }
   }, [metric.value, isDecimal])
 
   const handleMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -224,7 +226,12 @@ function AboutPageContent() {
   const HIGHLIGHTS_FEED = localize(raw_HIGHLIGHTS_FEED)
   const NAV_ITEMS = localize(raw_NAV_ITEMS)
   const candidateProfile = localize(raw_candidateProfile)
-  const heroMetrics = localize(raw_heroMetrics)
+  const stats = useGithubStats()
+  const wechatStars = repoStats(stats, 'wangrongding/wechat-bot').stars
+  const opalStars = repoStats(stats, 'OpalDesk').stars
+  const heroMetrics = localize(raw_heroMetrics).map((metric, index) => index === 0
+    ? { ...metric, value: wechatStars }
+    : index === 1 ? { ...metric, value: opalStars } : metric)
 
   const [activeFeed, setActiveFeed] = useState(0)
   const [feedCycle, setFeedCycle] = useState(0)
@@ -468,15 +475,15 @@ function AboutPageContent() {
 
               <div className={s.telemetryFooter}>
                 <div className={s.miniStat}>
-                  <strong>11.5K+</strong>
+                  <strong>{compactStars(wechatStars)}</strong>
                   <span>WeChat Bot (#2)</span>
                 </div>
                 <div className={s.miniStat}>
-                  <strong>{githubTelemetry.totalStars}</strong>
+                  <strong>{stats.totalStars}</strong>
                   <span>{t("个人库 Stars")}</span>
                 </div>
                 <div className={s.miniStat}>
-                  <strong>208</strong>
+                  <strong>{opalStars}</strong>
                   <span>OpalDesk Stars</span>
                 </div>
               </div>
@@ -486,20 +493,20 @@ function AboutPageContent() {
           <Reveal variant='up' delay={120}>
             <div className={s.metricsStrip}>
               {heroMetrics.map((item, idx) => (
-                <AnimatedMetric key={item.label} metric={item} index={idx} />
+                <AnimatedMetric key={item.label + '-' + item.value} metric={item} index={idx} />
               ))}
             </div>
           </Reveal>
         </section>
 
         <ChapterDivider />
-        <AgentLab />
+        <AgentLab stats={stats} />
 
         <ChapterDivider />
         <CommercialCases />
 
         <ChapterDivider />
-        <OpenSourceMatrix />
+        <OpenSourceMatrix stats={stats} />
 
         <ChapterDivider />
         <CapabilityMatrix onCopyEmail={copyEmail} emailCopied={copied} />
