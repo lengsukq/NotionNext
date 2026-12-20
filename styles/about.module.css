@@ -384,23 +384,23 @@
 
 /* Hero 分步入场节奏 */
 .heroStagger1 {
-  animation: heroRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+  animation: heroFade 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.04s backwards;
 }
 
 .heroStagger2 {
-  animation: heroRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+  animation: heroFade 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.14s backwards;
 }
 
 .heroStagger3 {
-  animation: heroRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+  animation: heroFade 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.24s backwards;
 }
 
 .heroStagger4 {
-  animation: heroRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+  animation: heroFade 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.34s backwards;
 }
 
 .heroStagger5 {
-  animation: heroRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+  animation: heroFade 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.44s backwards;
 }
 
 .heroStatusRow {
@@ -630,7 +630,7 @@
     0 22px 48px rgba(25, 23, 20, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
   overflow: hidden;
-  animation: heroRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+  animation: heroFade 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.22s backwards;
 }
 
 .telemetryPanel::before {
@@ -2367,16 +2367,12 @@
   }
 }
 
-@keyframes heroRise {
+@keyframes heroFade {
   from {
     opacity: 0;
-    transform: translateY(16px);
-    filter: blur(4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
   }
 }
 
@@ -3195,6 +3191,33 @@
   border-color: rgba(168, 68, 46, 0.55);
   box-shadow: 0 18px 38px rgba(168, 68, 46, 0.12);
   transform: translateY(-4px);
+}
+
+/* Keep small type legible on wide screens without scaling the layout or images. */
+@media (min-width: 1200px) {
+  .page {
+    --faint: #706958;
+  }
+
+  .metricDetail,
+  .repoSnapshot,
+  .projectMeta,
+  .extraItemTop span,
+  .skillEnglish {
+    font-size: 12px;
+  }
+
+  .projectDesc {
+    font-size: 13.5px;
+  }
+
+  .highlightList li {
+    font-size: 12.5px;
+  }
+
+  .heroSummary {
+    font-size: 15px;
+  }
 }
 
 @media (max-width: 900px) {

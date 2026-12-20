@@ -30,8 +30,8 @@ export default function App({ Component, pageProps }: AppProps) {
       <ScrollProgress />
       <PageTransition />
       <BackToTop />
-      {/* 路由切换后新页面以淡入上移入场，与幕布揭开衔接 */}
-      <div key={router.asPath} className='animate-page-enter'>
+      {/* About has its own staggered fade: don't blur its text a second time. */}
+      <div key={router.asPath} className={router.pathname === '/about' ? undefined : 'animate-page-enter'}>
         <Component {...pageProps} />
       </div>
     </>
